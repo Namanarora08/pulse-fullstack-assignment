@@ -1,52 +1,36 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-/* ── Base surface card ────────────────────────────────────────────────── */
+/* ── Grounded Health Card ─────────────────────────────────────────────── */
 export function Card({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("transition-apple rounded-2xl", className)}
-      style={{
-        background: "#18181B",
-        border: "1px solid rgba(255,255,255,0.06)",
-        boxShadow: "0 4px 12px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.04)",
-        ...(
-          props as React.HTMLAttributes<HTMLDivElement> & {
-            style?: React.CSSProperties;
-          }
-        ).style
-      }}
+      className={cn(
+        "rounded-2xl bg-[#1C1C1E] border border-white/[0.08] text-zinc-100",
+        className
+      )}
       {...props}
     />
   );
 }
 
-/* ── Elevated glass card ──────────────────────────────────────────────── */
-export function GlassCard({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div className={cn("glass-card transition-apple", className)} {...props} />
-  );
-}
+export const GlassCard = Card;
 
-/* ── Raised surface (one step above Card) ────────────────────────────── */
+
+/* ── Secondary Subtle Container ────────────────────────────────────────── */
 export function SurfaceCard({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("transition-apple rounded-2xl", className)}
-      style={{
-        background: "#202024",
-        border: "1px solid rgba(255,255,255,0.07)",
-        boxShadow: "0 1px 3px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.04)"
-      }}
+      className={cn(
+        "rounded-xl bg-[#121214] border border-white/[0.06] text-zinc-100",
+        className
+      )}
       {...props}
     />
   );
@@ -57,7 +41,7 @@ export function CardHeader({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-6 pb-4", className)} {...props} />;
+  return <div className={cn("p-5 pb-3 sm:p-6 sm:pb-4", className)} {...props} />;
 }
 
 export function CardTitle({
@@ -67,7 +51,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "text-base font-semibold leading-tight tracking-tight text-foreground",
+        "text-base font-semibold leading-snug tracking-tight text-white",
         className
       )}
       {...props}
@@ -82,7 +66,7 @@ export function CardDescription({
   return (
     <p
       className={cn(
-        "mt-1 text-xs leading-relaxed text-text-secondary",
+        "mt-1 text-xs leading-relaxed text-zinc-400",
         className
       )}
       {...props}
@@ -94,7 +78,7 @@ export function CardContent({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-6 pt-0", className)} {...props} />;
+  return <div className={cn("p-5 pt-0 sm:p-6 sm:pt-0", className)} {...props} />;
 }
 
 export function CardFooter({
@@ -104,10 +88,11 @@ export function CardFooter({
   return (
     <div
       className={cn(
-        "flex items-center border-t border-white/[0.06] p-6 pt-0",
+        "flex items-center border-t border-white/[0.06] p-5 pt-4 sm:p-6 sm:pt-4",
         className
       )}
       {...props}
     />
   );
 }
+

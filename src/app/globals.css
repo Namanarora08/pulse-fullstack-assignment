@@ -4,94 +4,85 @@
 
 @layer base {
   :root {
-    /* ── Pulse Design System — Dark-First ──────────────────────────────
-       Background scale: #09090B → #111113 → #18181B → #202024
-       All values map exactly to the spec.
+    /* ── Apple Health Neutral Base Surfaces ─────────────────────────
+       Grounded neutral surfaces: Black / Dark Charcoal / Clean White
     ──────────────────────────────────────────────────────────────────── */
 
-    --background: 0 0% 4%; /* #09090B */
-    --background-secondary: 0 0% 7%; /* #111113 */
-    --background-elevated: 0 0% 9%; /* #18181B */
-    --background-raised: 0 0% 13%; /* #202024 */
+    --background: 0 0% 0%; /* #000000 */
+    --background-secondary: 240 6% 7%; /* #121214 */
+    --background-elevated: 240 5% 11%; /* #1C1C1E */
+    --background-raised: 240 4% 15%; /* #242428 */
 
     --foreground: 0 0% 98%; /* #FAFAFA */
 
-    --card: 0 0% 9%;
+    --card: 240 5% 11%; /* #1C1C1E */
     --card-foreground: 0 0% 98%;
 
     /* Text hierarchy */
     --text-primary: 0 0% 98%; /* #FAFAFA */
-    --text-secondary: 0 0% 63%; /* #A1A1AA */
-    --text-muted: 0 0% 44%; /* #71717A */
+    --text-secondary: 240 5% 65%; /* #A1A1A6 */
+    --text-muted: 240 4% 46%; /* #71717A */
 
-    /* Borders — gossamer thin */
-    --border: 0 0% 100% / 0.06;
-    --input: 0 0% 100% / 0.08;
+    /* Subtle borders */
+    --border: 0 0% 100% / 0.08;
+    --input: 0 0% 100% / 0.10;
     --ring: 0 0% 98%;
 
-    /* ── Semantic accent palette ──────────────────────────────────────
-       Used ONLY where meaningful. 90 % of UI stays neutral.
+    /* ── Semantic Health Palette (Strict Apple Health System) ─────
+       Dominant: Black, White, Charcoal, Neutral Gray
+       Data Accents:
+       - Red: Symptom Index & Deteriorating
+       - Blue: Adherence Index
+       - Green: Improving & Positive Trends
+       - Neutral Gray: Stable & Baseline
     ──────────────────────────────────────────────────────────────────── */
-    --recovery: 142 71% 45%; /* Green  */
+    --color-symptom: #FF3B30;       /* Apple System Red for Symptoms */
+    --color-adherence: #007AFF;     /* Apple System Blue for Adherence */
+    --color-improving: #34C759;     /* Apple System Green for Improving */
+    --color-stable: #8E8E93;        /* Neutral Slate for Stable */
+    --color-deteriorating: #FF3B30; /* Apple System Red for Deteriorating */
+    --color-baseline: #8E8E93;      /* Neutral Gray for Baseline */
+    --color-error: #FF3B30;         /* Apple System Red for Errors */
+    --color-success: #34C759;       /* Apple System Green for Success */
+
+    --recovery: 142 71% 45%; /* #34C759 */
     --recovery-fg: 0 0% 98%;
 
-    --heart: 0 84% 60%; /* Red    */
+    --heart: 4 90% 58%; /* #FF3B30 */
     --heart-fg: 0 0% 98%;
 
-    --medication: 217 91% 60%; /* Blue   */
+    --medication: 211 100% 50%; /* #007AFF */
     --medication-fg: 0 0% 98%;
 
-    --sleep: 263 70% 55%; /* Purple */
-    --sleep-fg: 0 0% 98%;
-
-    --hydration: 188 94% 50%; /* Cyan   */
-    --hydration-fg: 0 0% 98%;
-
-    --warning: 38 95% 55%; /* Amber  */
+    --warning: 4 90% 58%; /* #FF3B30 */
     --warning-fg: 0 0% 98%;
 
-    --danger: 0 84% 60%; /* Red    */
+    --danger: 4 90% 58%; /* #FF3B30 */
     --danger-fg: 0 0% 98%;
 
-    /* Backward-compat aliases */
-    --primary: var(--recovery);
-    --primary-foreground: var(--recovery-fg);
-    --secondary: var(--medication);
-    --secondary-foreground: var(--medication-fg);
+    /* Standard mappings — Pure neutral primary button */
+    --primary: 0 0% 98%; /* Pure White button */
+    --primary-foreground: 0 0% 0%; /* Black text */
+    --secondary: 240 5% 15%;
+    --secondary-foreground: 0 0% 98%;
     --muted: var(--background-elevated);
     --muted-foreground: var(--text-secondary);
     --accent: var(--background-raised);
     --accent-foreground: var(--text-primary);
-    --success: var(--recovery);
+    --success: 142 71% 45%;
     --destructive: var(--danger);
     --destructive-foreground: var(--danger-fg);
     --popover: var(--background-elevated);
     --popover-foreground: var(--foreground);
 
-    /* ── Radius system ────────────────────────────────────────────── */
-    --radius: 0.75rem;
-    --radius-sm: 0.5rem;
-    --radius-md: 0.75rem;
-    --radius-lg: 1rem;
-    --radius-xl: 1.25rem;
-    --radius-2xl: 1.5rem;
-    --radius-3xl: 2rem;
-
-    /* ── Glass system ─────────────────────────────────────────────── */
-    --glass-bg: rgba(24, 24, 27, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.06);
-    --glass-blur: 24px;
-
-    /* ── Glow colours ─────────────────────────────────────────────── */
-    --glow-green: 0 0 28px rgba(52, 211, 153, 0.3);
-    --glow-red: 0 0 28px rgba(239, 68, 68, 0.3);
-    --glow-blue: 0 0 28px rgba(96, 165, 250, 0.3);
-    --glow-purple: 0 0 28px rgba(167, 139, 250, 0.3);
-    --glow-cyan: 0 0 28px rgba(34, 211, 238, 0.3);
-    --glow-amber: 0 0 28px rgba(251, 191, 36, 0.3);
+    /* ── Restrained Radius System (No extreme pills everywhere) ─── */
+    --radius-sm: 0.375rem; /* 6px */
+    --radius: 0.625rem;    /* 10px */
+    --radius-md: 0.75rem;  /* 12px */
+    --radius-lg: 1rem;     /* 16px */
+    --radius-xl: 1.25rem;  /* 20px */
   }
 
-  /* Force dark — no light mode flash */
   * {
     @apply border-border;
     box-sizing: border-box;
@@ -106,134 +97,69 @@
   }
 
   body {
-    background-color: #09090b;
+    background-color: #000000;
     color: #fafafa;
     font-family:
-      var(--font-inter),
       -apple-system,
       BlinkMacSystemFont,
+      "SF Pro Text",
       "SF Pro Display",
-      "Segoe UI",
       system-ui,
       sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    letter-spacing: -0.012em;
+    letter-spacing: -0.011em;
     min-height: 100dvh;
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Component layer
+   Component layer: Grounded, flat surfaces (no AI glass or glow slop)
 ───────────────────────────────────────────────────────────────────────── */
 @layer components {
-  /* ── Glass surfaces ─────────────────────────────────────────────── */
-  .glass {
-    background: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-    border: 1px solid var(--glass-border);
+  /* Grounded section and card surfaces */
+  .health-surface {
+    background-color: #1c1c1e;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1rem;
   }
 
-  .glass-card {
-    @apply glass rounded-2xl;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.04),
-      0 8px 32px rgba(0, 0, 0, 0.4);
-  }
-
-  .glass-panel {
-    @apply glass rounded-3xl;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.04),
-      0 16px 48px rgba(0, 0, 0, 0.5);
-  }
-
-  /* ── Premium surfaces (no blur, just elevation) ─────────────────── */
-  .surface {
-    background-color: #18181b;
+  .health-surface-subtle {
+    background-color: #121214;
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 1.25rem;
+    border-radius: 0.875rem;
   }
 
-  .surface-raised {
-    background-color: #202024;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 1.25rem;
+  /* Minimal subtle shadow */
+  .shadow-apple-sm {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  .shadow-apple-md {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   }
 
-  /* ── Premium shadows ────────────────────────────────────────────── */
-  .shadow-premium-sm {
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.4),
-      0 0 0 1px rgba(255, 255, 255, 0.04);
-  }
-  .shadow-premium-md {
-    box-shadow:
-      0 4px 12px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(255, 255, 255, 0.04);
-  }
-  .shadow-premium-lg {
-    box-shadow:
-      0 8px 24px rgba(0, 0, 0, 0.6),
-      0 0 0 1px rgba(255, 255, 255, 0.05);
-  }
-  .shadow-premium-xl {
-    box-shadow:
-      0 16px 40px rgba(0, 0, 0, 0.7),
-      0 0 0 1px rgba(255, 255, 255, 0.05);
-  }
-  .shadow-premium-2xl {
-    box-shadow:
-      0 24px 64px rgba(0, 0, 0, 0.8),
-      0 0 0 1px rgba(255, 255, 255, 0.05);
-  }
-
-  /* ── Glow helpers ───────────────────────────────────────────────── */
-  .shadow-glow-green {
-    box-shadow: var(--glow-green);
-  }
-  .shadow-glow-red {
-    box-shadow: var(--glow-red);
-  }
-  .shadow-glow-blue {
-    box-shadow: var(--glow-blue);
-  }
-  .shadow-glow-purple {
-    box-shadow: var(--glow-purple);
-  }
-  .shadow-glow-cyan {
-    box-shadow: var(--glow-cyan);
-  }
-  .shadow-glow-amber {
-    box-shadow: var(--glow-amber);
-  }
-
-  /* ── Transitions ────────────────────────────────────────────────── */
+  /* Native transitions */
   .transition-apple {
-    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .transition-apple-fast {
-    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .transition-spring {
-    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition: all 0.12s ease-out;
   }
 
-  /* ── Metric display numbers ─────────────────────────────────────── */
+  /* Tabular figures for health metrics */
   .metric-number {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
-    letter-spacing: -0.03em;
+    letter-spacing: -0.025em;
   }
 
-  /* ── Subtle divider ─────────────────────────────────────────────── */
+  /* Crisp divider */
   .divider {
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
   }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Scrollbar — invisible until hover
+   Scrollbar & Focus
 ───────────────────────────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
   width: 6px;
@@ -243,22 +169,17 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 9999px;
-  border: 1px solid transparent;
-  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.22);
 }
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Focus — Apple-style ring
-───────────────────────────────────────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.25);
+  outline: 2px solid rgba(255, 255, 255, 0.3);
   outline-offset: 2px;
-  border-radius: 0.5rem;
+  border-radius: 0.375rem;
 }
 
 button:focus,
@@ -267,119 +188,41 @@ a:focus {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Range input — premium slider track
+   Range slider — Native iOS feel
 ───────────────────────────────────────────────────────────────────────── */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 6px;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.15);
   cursor: pointer;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: #fafafa;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   cursor: grab;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+  transition: transform 0.1s ease;
 }
 input[type="range"]::-webkit-slider-thumb:active {
   cursor: grabbing;
-  transform: scale(1.15);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  transform: scale(1.1);
 }
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Date / Select inputs — dark native override
-───────────────────────────────────────────────────────────────────────── */
 input[type="date"],
 input[type="text"],
+input[type="number"],
 input[type="email"],
 select,
 textarea {
   color-scheme: dark;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Selection colour
-───────────────────────────────────────────────────────────────────────── */
 ::selection {
-  background: rgba(52, 211, 153, 0.25);
-  color: #fafafa;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Animated gradient text helper
-───────────────────────────────────────────────────────────────────────── */
-.gradient-text {
-  background: linear-gradient(135deg, #fafafa 0%, #a1a1aa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-text-green {
-  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Page-level fade-in used by motion components
-───────────────────────────────────────────────────────────────────────── */
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes shimmer {
-  from {
-    background-position: -200% center;
-  }
-  to {
-    background-position: 200% center;
-  }
-}
-
-.animate-fade-up {
-  animation: fadeUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-.animate-scale-in {
-  animation: scaleIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-/* skeleton shimmer */
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.04) 25%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.04) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.6s ease-in-out infinite;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }

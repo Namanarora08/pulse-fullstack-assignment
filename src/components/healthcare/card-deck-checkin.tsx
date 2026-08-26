@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
   motion,
   AnimatePresence,
@@ -13,6 +14,7 @@ import {
   Trophy,
   Flame,
   ArrowRight,
+  ArrowLeft,
   Smile,
   Meh,
   Frown,
@@ -22,6 +24,7 @@ import {
   SkipForward
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { HEALTH_COLORS } from "@/lib/colors";
 
 export interface QuestionItem {
   id: string;
@@ -41,7 +44,7 @@ export interface AnswerState {
   scaleValue?: number | null;
   booleanValue?: boolean | null;
   numericValue?: number | null;
-  skipped: boolean;
+  skipped?: boolean;
 }
 
 interface CardDeckCheckinProps {
@@ -51,15 +54,15 @@ interface CardDeckCheckinProps {
 }
 
 const CATEGORY_COLOR: Record<string, string> = {
-  SYMPTOM: "#EF4444",
-  ADHERENCE: "#34D399"
+  SYMPTOM: HEALTH_COLORS.symptom.primary,
+  ADHERENCE: HEALTH_COLORS.adherence.primary
 };
 
 function getPainInfo(val: number) {
-  if (val <= 2) return { icon: Smile, label: "Minimal", color: "#34D399" };
-  if (val <= 5) return { icon: Meh, label: "Moderate", color: "#FBBF24" };
-  if (val <= 8) return { icon: Frown, label: "Severe", color: "#F97316" };
-  return { icon: AlertOctagon, label: "Critical", color: "#EF4444" };
+  if (val <= 2) return { icon: Smile, label: "Minimal", color: HEALTH_COLORS.improving.primary };
+  if (val <= 5) return { icon: Meh, label: "Moderate", color: HEALTH_COLORS.stable.primary };
+  if (val <= 8) return { icon: Frown, label: "Severe", color: HEALTH_COLORS.deteriorating.primary };
+  return { icon: AlertOctagon, label: "Critical", color: HEALTH_COLORS.error.primary };
 }
 
 export function CardDeckCheckin({
@@ -107,27 +110,40 @@ export function CardDeckCheckin({
     }
   };
 
+  const handleBack = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex((p) => p - 1);
+      x.set(0);
+    }
+  };
+
   const handleYes = () => {
     if (currentQ?.type === "YES_NO") updateAnswer({ booleanValue: true });
     advance();
   };
+
   const handleNo = () => {
     if (currentQ?.type === "YES_NO") updateAnswer({ booleanValue: false });
-    else
-      setAnswers((p) => ({
-        ...p,
-        [currentQ.id]: { questionId: currentQ.id, skipped: true }
-      }));
+    advance();
+  };
+
+  const handleSkip = () => {
+    if (!currentQ) return;
+    setAnswers((p) => ({
+      ...p,
+      [currentQ.id]: { questionId: currentQ.id, skipped: true }
+    }));
     advance();
   };
 
   const finish = async () => {
+    if (submitting) return;
     setSubmitting(true);
     try {
       await onComplete(Object.values(answers));
       setCompleted(true);
     } catch (err) {
-      console.error(err);
+      console.error("Check-in submission failed:", err);
     } finally {
       setSubmitting(false);
     }
@@ -136,96 +152,70 @@ export function CardDeckCheckin({
   /* ── Completion screen ── */
   if (completed) {
     return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.94 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 260, damping: 22 }}
-        className="mx-auto max-w-md space-y-7 rounded-3xl p-8 text-center"
-        style={{
-          background: "#111113",
-          border: "1px solid rgba(255,255,255,0.07)",
-          boxShadow: "0 32px 80px rgba(0,0,0,0.7)"
-        }}
+      <div
+        className="mx-auto max-w-md space-y-6 rounded-2xl p-6 sm:p-8 text-center bg-[#1C1C1E] border border-white/[0.08] shadow-apple-md"
       >
         {/* Animated check */}
-        <motion.div
-          initial={{ scale: 0, rotate: -20 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{
-            type: "spring",
-            stiffness: 200,
-            damping: 16,
-            delay: 0.1
-          }}
-          className="mx-auto flex h-20 w-20 items-center justify-center rounded-full"
-          style={{
-            background: "rgba(52,211,153,0.12)",
-            border: "2px solid rgba(52,211,153,0.3)",
-            boxShadow: "0 0 40px rgba(52,211,153,0.25)"
-          }}
+        <div
+          className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#34C759]/10 border border-[#34C759]/20 text-[#34C759]"
         >
-          <Check className="h-10 w-10 stroke-[2.5] text-recovery" />
-        </motion.div>
+          <Check className="h-8 w-8 stroke-[2.5]" />
+        </div>
 
-        <div className="space-y-2">
-          <div className="bg-recovery/8 inline-flex items-center gap-1.5 rounded-full border border-recovery/20 px-3 py-1 text-xs font-medium text-recovery">
-            <Check className="h-3 w-3" /> Done
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#34C759]/10 border border-[#34C759]/20 px-2.5 py-0.5 text-xs font-semibold text-[#34C759]">
+            <Check className="h-3 w-3" /> Log Recorded
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">
-            All set.
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            Daily Check-In Completed
           </h2>
-          <p className="mx-auto max-w-xs text-sm leading-relaxed text-text-muted">
-            Your doctor will see this.
+          <p className="mx-auto max-w-xs text-xs text-zinc-400">
+            Your responses have been processed and synced with your physician&apos;s clinical overview.
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-left">
           <div
-            className="space-y-1.5 rounded-2xl p-4"
-            style={{
-              background: "rgba(251,191,36,0.07)",
-              border: "1px solid rgba(251,191,36,0.18)"
-            }}
+            className="space-y-1 rounded-xl p-3.5 bg-white/[0.04] border border-white/[0.08]"
           >
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-warning">
-              <Flame className="h-3.5 w-3.5" /> Streak
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
+              <Flame className="h-3.5 w-3.5 text-white" /> Streak
             </div>
-            <p className="metric-number text-2xl font-bold text-warning">
+            <p className="metric-number text-xl font-bold text-white">
               15 Days
             </p>
-            <p className="text-[10px] text-warning/60">+1 day added</p>
+            <p className="text-[10px] text-zinc-400">+1 day added</p>
           </div>
           <div
-            className="space-y-1.5 rounded-2xl p-4"
-            style={{
-              background: "rgba(129,140,248,0.07)",
-              border: "1px solid rgba(129,140,248,0.18)"
-            }}
+            className="space-y-1 rounded-xl p-3.5 bg-[#007AFF]/10 border border-[#007AFF]/20"
           >
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-sleep">
-              <Trophy className="h-3.5 w-3.5" /> Points
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#007AFF]">
+              <Trophy className="h-3.5 w-3.5 text-[#007AFF]" /> Adherence
             </div>
-            <p className="metric-number text-2xl font-bold text-sleep">+20</p>
-            <p className="text-[10px] text-sleep/60">Gold tier progress</p>
+            <p className="metric-number text-xl font-bold text-white">100%</p>
+            <p className="text-[10px] text-[#007AFF]/80">Optimal recovery</p>
           </div>
         </div>
 
-        <Button
-          onClick={() => (window.location.href = "/patient")}
-          variant="recovery"
-          className="w-full"
-          size="lg"
-        >
-          Back to dashboard <ArrowRight className="h-4 w-4" />
-        </Button>
-      </motion.div>
+        <div className="pt-2">
+          <Link href="/patient" className="w-full">
+            <Button
+              variant="default"
+              className="w-full font-semibold"
+              size="default"
+            >
+              Return to Dashboard <ArrowRight className="h-4 w-4 ml-1" />
+            </Button>
+          </Link>
+        </div>
+      </div>
     );
   }
 
   if (isLast || !currentQ) {
     return (
       <div className="py-16 text-center text-sm text-text-muted">
-        {submitting ? "Submitting…" : "All questions answered."}
+        {submitting ? "Submitting check-in…" : "All questions answered."}
       </div>
     );
   }
@@ -240,15 +230,28 @@ export function CardDeckCheckin({
 
   return (
     <div className="mx-auto max-w-md space-y-6">
-      {/* Progress */}
+      {/* Progress & Back control */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs font-medium">
-          <span className="text-text-muted">
-            {currentIndex + 1} of {questions.length}
+          <div className="flex items-center gap-2">
+            {currentIndex > 0 && (
+              <button
+                type="button"
+                onClick={handleBack}
+                className="inline-flex items-center gap-1 text-slate-400 hover:text-white transition-colors"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" /> Prev
+              </button>
+            )}
+            <span className="text-text-muted">
+              Question {currentIndex + 1} of {questions.length}
+            </span>
+          </div>
+          <span style={{ color: catColor }} className="font-bold">
+            {progressPct}%
           </span>
-          <span style={{ color: catColor }}>{progressPct}%</span>
         </div>
-        <div className="h-1 w-full overflow-hidden rounded-full bg-white/[0.07]">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
           <motion.div
             className="h-full rounded-full"
             style={{ background: catColor }}
@@ -296,7 +299,6 @@ export function CardDeckCheckin({
             exit={{ scale: 0.9, y: -8 }}
             transition={{ type: "spring", stiffness: 300, damping: 28 }}
             className="relative flex min-h-[380px] w-full cursor-grab select-none flex-col gap-6 rounded-3xl p-6 active:cursor-grabbing sm:p-8"
-            // eslint-disable-next-line react/jsx-no-duplicate-props
           >
             {/* Swipe badges */}
             <motion.div
@@ -328,7 +330,7 @@ export function CardDeckCheckin({
                 {prompt}
               </h3>
               <p className="text-[11px] text-text-muted">
-                Swipe or tap your answer
+                Swipe or select your answer
               </p>
             </div>
 
@@ -345,15 +347,15 @@ export function CardDeckCheckin({
                     style={{
                       background:
                         currentAns.booleanValue === false
-                          ? "rgba(239,68,68,0.14)"
+                          ? "rgba(255,59,48,0.14)"
                           : "rgba(255,255,255,0.03)",
                       border:
                         currentAns.booleanValue === false
-                          ? "1px solid rgba(239,68,68,0.35)"
+                          ? "1px solid rgba(255,59,48,0.35)"
                           : "1px solid rgba(255,255,255,0.07)",
                       color:
                         currentAns.booleanValue === false
-                          ? "#EF4444"
+                          ? "#FF3B30"
                           : "#71717A"
                     }}
                   >
@@ -369,14 +371,14 @@ export function CardDeckCheckin({
                     style={{
                       background:
                         currentAns.booleanValue === true
-                          ? "rgba(52,211,153,0.14)"
+                          ? "rgba(52,199,89,0.14)"
                           : "rgba(255,255,255,0.03)",
                       border:
                         currentAns.booleanValue === true
-                          ? "1px solid rgba(52,211,153,0.35)"
+                          ? "1px solid rgba(52,199,89,0.35)"
                           : "1px solid rgba(255,255,255,0.07)",
                       color:
-                        currentAns.booleanValue === true ? "#34D399" : "#71717A"
+                        currentAns.booleanValue === true ? "#34C759" : "#71717A"
                     }}
                   >
                     <Check className="h-6 w-6" /> Yes
@@ -386,15 +388,18 @@ export function CardDeckCheckin({
 
               {currentQ.type === "SCALE" &&
                 (() => {
-                  const val =
-                    currentAns.scaleValue ??
-                    Math.round(
-                      ((currentQ.minValue ?? 1) + (currentQ.maxValue ?? 10)) / 2
-                    );
+                  const min = currentQ.minValue ?? 1;
+                  const max = currentQ.maxValue ?? 5;
+                  const val = currentAns.scaleValue ?? min;
                   const info = getPainInfo(val);
                   const Icon = info.icon;
+                  const scaleOptions = [];
+                  for (let i = min; i <= max; i++) {
+                    scaleOptions.push(i);
+                  }
+
                   return (
-                    <div className="space-y-6">
+                    <div className="space-y-5">
                       <motion.div
                         animate={{ borderColor: `${info.color}40` }}
                         className="flex items-center gap-3 rounded-2xl border px-4 py-3"
@@ -412,28 +417,45 @@ export function CardDeckCheckin({
                             {info.label}
                           </span>
                           <span className="ml-2 text-xs text-text-muted">
-                            Rating: {val}
+                            Rating: {val} / {max}
                           </span>
                         </div>
                       </motion.div>
 
+                      {/* Discrete scale buttons */}
+                      <div className="grid grid-cols-5 gap-2">
+                        {scaleOptions.map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => updateAnswer({ scaleValue: opt })}
+                            className={`flex flex-col items-center justify-center rounded-xl py-3 text-sm font-bold transition-all ${
+                              val === opt
+                                ? "bg-white/[0.12] border-2 border-white text-white shadow-sm"
+                                : "bg-white/[0.03] border border-white/[0.08] text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+
                       <div className="space-y-2 px-1">
                         <input
                           type="range"
-                          min={currentQ.minValue ?? 1}
-                          max={currentQ.maxValue ?? 10}
+                          min={min}
+                          max={max}
                           value={val}
                           onChange={(e) =>
                             updateAnswer({
-                              scaleValue: parseInt(e.target.value)
+                              scaleValue: parseInt(e.target.value, 10)
                             })
                           }
-                          className="w-full"
-                          style={{ accentColor: info.color }}
+                          className="w-full accent-white"
                         />
                         <div className="flex justify-between text-[10px] text-text-muted">
-                          <span>{currentQ.minLabel || "None"}</span>
-                          <span>{currentQ.maxLabel || "Severe"}</span>
+                          <span>{currentQ.minLabel || "None (1)"}</span>
+                          <span>{currentQ.maxLabel || "Severe (5)"}</span>
                         </div>
                       </div>
 
@@ -441,8 +463,9 @@ export function CardDeckCheckin({
                         onClick={advance}
                         variant="secondary"
                         className="w-full"
+                        disabled={submitting}
                       >
-                        Confirm rating <ArrowRight className="h-4 w-4" />
+                        Confirm rating <ArrowRight className="h-4 w-4 ml-1" />
                       </Button>
                     </div>
                   );
@@ -450,9 +473,10 @@ export function CardDeckCheckin({
 
               {currentQ.type === "NUMERIC" &&
                 (() => {
-                  const val = currentAns.numericValue ?? currentQ.minValue ?? 0;
                   const min = currentQ.minValue ?? 0;
                   const max = currentQ.maxValue ?? 999;
+                  const val = currentAns.numericValue ?? min;
+
                   return (
                     <div className="space-y-4">
                       <div className="flex items-center justify-center gap-4">
@@ -464,26 +488,27 @@ export function CardDeckCheckin({
                               numericValue: Math.max(min, val - 1)
                             })
                           }
-                          className="transition-apple-fast flex h-12 w-12 items-center justify-center rounded-2xl"
-                          style={{
-                            background: "rgba(255,255,255,0.04)",
-                            border: "1px solid rgba(255,255,255,0.09)"
-                          }}
+                          className="transition-apple-fast flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.04] border border-white/[0.09] text-slate-300 hover:bg-white/[0.08]"
                         >
-                          <Minus className="h-4 w-4 text-text-secondary" />
+                          <Minus className="h-4 w-4" />
                         </motion.button>
 
-                        <div className="min-w-[80px] text-center">
-                          <motion.p
-                            key={val}
-                            initial={{ scale: 0.85, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            className="metric-number text-4xl font-bold tracking-tighter text-foreground"
-                          >
-                            {val}
-                          </motion.p>
+                        <div className="min-w-[120px] text-center">
+                          <input
+                            type="number"
+                            min={min}
+                            max={max}
+                            value={val}
+                            onChange={(e) => {
+                              const parsed = parseInt(e.target.value, 10);
+                              updateAnswer({
+                                numericValue: isNaN(parsed) ? min : parsed
+                              });
+                            }}
+                            className="w-full bg-transparent text-center metric-number text-4xl font-bold tracking-tighter text-foreground outline-none"
+                          />
                           {currentQ.unit && (
-                            <p className="mt-0.5 text-xs text-text-muted">
+                            <p className="mt-0.5 text-xs text-text-muted font-medium">
                               {currentQ.unit}
                             </p>
                           )}
@@ -497,13 +522,9 @@ export function CardDeckCheckin({
                               numericValue: Math.min(max, val + 1)
                             })
                           }
-                          className="transition-apple-fast flex h-12 w-12 items-center justify-center rounded-2xl"
-                          style={{
-                            background: "rgba(255,255,255,0.04)",
-                            border: "1px solid rgba(255,255,255,0.09)"
-                          }}
+                          className="transition-apple-fast flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.04] border border-white/[0.09] text-slate-300 hover:bg-white/[0.08]"
                         >
-                          <Plus className="h-4 w-4 text-text-secondary" />
+                          <Plus className="h-4 w-4" />
                         </motion.button>
                       </div>
 
@@ -511,8 +532,9 @@ export function CardDeckCheckin({
                         onClick={advance}
                         variant="secondary"
                         className="w-full"
+                        disabled={submitting}
                       >
-                        Confirm value <ArrowRight className="h-4 w-4" />
+                        Confirm value <ArrowRight className="h-4 w-4 ml-1" />
                       </Button>
                     </div>
                   );
@@ -526,41 +548,47 @@ export function CardDeckCheckin({
       <div className="flex items-center justify-between">
         <button
           type="button"
-          onClick={handleNo}
-          className="transition-apple-fast flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium text-text-muted hover:bg-white/[0.04] hover:text-foreground"
+          onClick={handleSkip}
+          disabled={submitting}
+          className="transition-apple-fast flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium text-text-muted hover:bg-white/[0.04] hover:text-foreground disabled:opacity-50"
         >
-          <SkipForward className="h-3.5 w-3.5" /> Skip
+          <SkipForward className="h-3.5 w-3.5" /> Skip Question
         </button>
         <div className="flex gap-2">
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.94 }}
-            onClick={handleNo}
-            className="transition-apple flex h-12 w-12 items-center justify-center rounded-2xl"
-            style={{
-              background: "rgba(239,68,68,0.10)",
-              border: "1px solid rgba(239,68,68,0.25)",
-              color: "#EF4444"
-            }}
-          >
-            <X className="h-5 w-5" />
-          </motion.button>
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.94 }}
-            onClick={handleYes}
-            className="transition-apple flex h-12 w-12 items-center justify-center rounded-2xl"
-            style={{
-              background: "rgba(52,211,153,0.12)",
-              border: "1px solid rgba(52,211,153,0.30)",
-              color: "#34D399",
-              boxShadow: "0 0 20px rgba(52,211,153,0.15)"
-            }}
-          >
-            <Check className="h-5 w-5" />
-          </motion.button>
+          {currentQ.type === "YES_NO" && (
+            <>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.94 }}
+                onClick={handleNo}
+                disabled={submitting}
+                className="transition-apple flex h-12 w-12 items-center justify-center rounded-2xl"
+                style={{
+                  background: "rgba(255,59,48,0.10)",
+                  border: "1px solid rgba(255,59,48,0.25)",
+                  color: "#FF3B30"
+                }}
+              >
+                <X className="h-5 w-5" />
+              </motion.button>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.94 }}
+                onClick={handleYes}
+                disabled={submitting}
+                className="transition-apple flex h-12 w-12 items-center justify-center rounded-2xl"
+                style={{
+                  background: "rgba(52,199,89,0.12)",
+                  border: "1px solid rgba(52,199,89,0.30)",
+                  color: "#34C759"
+                }}
+              >
+                <Check className="h-5 w-5" />
+              </motion.button>
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -3,9 +3,9 @@
 import { motion } from "framer-motion";
 
 interface RecoveryRingsProps {
-  score: number; // 0–100
-  medsAdherence: number; // 0–100
-  waterPercent: number; // 0–100
+  score: number; // 0–100 (Recovery / Symptom Index)
+  medsAdherence: number; // 0–100 (Treatment Adherence)
+  waterPercent: number; // 0–100 (Daily Goals)
   size?: number;
 }
 
@@ -17,7 +17,7 @@ export function RecoveryRings({
 }: RecoveryRingsProps) {
   const center = size / 2;
   const sw = 12; // stroke width
-  const gap = 8;
+  const gap = 6;
 
   const r1 = center - sw / 2 - 2;
   const r2 = r1 - sw - gap;
@@ -31,22 +31,19 @@ export function RecoveryRings({
     {
       r: r1,
       pct: score,
-      color: "#34D399",
-      glow: "rgba(52,211,153,0.4)",
+      color: "#FF3B30", // Apple Red
       delay: 0.1
     },
     {
       r: r2,
       pct: medsAdherence,
-      color: "#818CF8",
-      glow: "rgba(129,140,248,0.4)",
+      color: "#007AFF", // Apple Blue
       delay: 0.3
     },
     {
       r: r3,
       pct: waterPercent,
-      color: "#22D3EE",
-      glow: "rgba(34,211,238,0.4)",
+      color: "#34C759", // Apple Green
       delay: 0.5
     }
   ];
@@ -57,25 +54,6 @@ export function RecoveryRings({
       style={{ width: size, height: size }}
     >
       <svg width={size} height={size} className="-rotate-90 overflow-visible">
-        <defs>
-          {rings.map((ring, i) => (
-            <filter
-              key={i}
-              id={`glow-ring-${i}`}
-              x="-50%"
-              y="-50%"
-              width="200%"
-              height="200%"
-            >
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          ))}
-        </defs>
-
         {rings.map((ring, i) => (
           <g key={i}>
             {/* Track */}
@@ -86,7 +64,7 @@ export function RecoveryRings({
               fill="none"
               stroke={ring.color}
               strokeWidth={sw}
-              opacity={0.08}
+              opacity={0.15}
             />
             {/* Progress */}
             <motion.circle
@@ -100,12 +78,11 @@ export function RecoveryRings({
               initial={{ strokeDashoffset: circ(ring.r) }}
               animate={{ strokeDashoffset: offset(ring.r, ring.pct) }}
               transition={{
-                duration: 1.4,
+                duration: 1.2,
                 delay: ring.delay,
                 ease: [0.34, 1.56, 0.64, 1]
               }}
               strokeLinecap="round"
-              style={{ filter: `drop-shadow(0 0 6px ${ring.glow})` }}
             />
           </g>
         ))}
@@ -115,13 +92,13 @@ export function RecoveryRings({
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.9, type: "spring", stiffness: 260, damping: 22 }}
+        transition={{ delay: 0.8, type: "spring", stiffness: 260, damping: 22 }}
         className="absolute inset-0 flex flex-col items-center justify-center text-center"
       >
         <span className="metric-number text-4xl font-bold leading-none tracking-tighter text-foreground">
           {score}
         </span>
-        <span className="mt-1 text-[10px] font-medium uppercase tracking-widest text-text-muted">
+        <span className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-text-muted">
           Recovery
         </span>
       </motion.div>

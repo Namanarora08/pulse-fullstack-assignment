@@ -2,17 +2,20 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   ArrowRight,
   ArrowDownRight,
+  Minus,
   CheckCircle2,
   Clock,
   Flame,
   Layers,
   RefreshCw,
-  AlertCircle
+  AlertCircle,
+  ShieldCheck,
+  Calendar,
+  HeartPulse
 } from "lucide-react";
 
 import { RoleShell } from "@/components/layout/role-shell";
@@ -24,6 +27,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { patientNavItems } from "@/lib/patient-nav";
 import { safeFetchJson } from "@/lib/api-client";
 import { HealthTrend } from "@/lib/scoring";
+import { HEALTH_COLORS } from "@/lib/colors";
 
 interface RecentCheckInItem {
   id: string;
@@ -96,54 +100,62 @@ export default function PatientDashboardPage() {
     return `${timeGreeting}, ${firstName}`;
   };
 
+  const getFormattedToday = () => {
+    return new Intl.DateTimeFormat("en-US", {
+      weekday: "long",
+      month: "short",
+      day: "numeric"
+    }).format(new Date()).toUpperCase();
+  };
+
   // Helper for trend presentation
   const getTrendPresentation = (trend?: string, completedCount: number = 0) => {
     switch (trend) {
       case "Improving":
         return {
           icon: ArrowUpRight,
-          trendBadge: "↗ Improving",
-          badgeClass: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-          accentColor: "#34D399",
-          headline: "Your symptoms are improving",
+          trendBadge: "Improving",
+          badgeVariant: "improving" as const,
+          accentColor: HEALTH_COLORS.improving.primary,
+          headline: "Your recovery is trending positive",
           description:
-            "Your recent check-ins show positive recovery progress. Continue adhering to your prescribed medication and activity plan."
+            "Your 7-day EMA symptom score is steadily improving. Continue following your prescribed treatment routine."
         };
       case "Deteriorating":
         return {
           icon: ArrowDownRight,
-          trendBadge: "↘ Deteriorating",
-          badgeClass: "bg-rose-500/10 text-rose-400 border-rose-500/30",
-          accentColor: "#FB7185",
-          headline: "Your symptoms have been getting worse",
+          trendBadge: "Deteriorating",
+          badgeVariant: "deteriorating" as const,
+          accentColor: HEALTH_COLORS.deteriorating.primary,
+          headline: "Your symptoms indicate increased severity",
           description:
-            "Your recent symptom score has decreased compared to your previous week. If you feel increased discomfort, reach out to your care team."
+            "Your recent symptom score has decreased compared to your earlier baseline. Your clinical team has been notified."
         };
       case "Stable":
         return {
-          icon: ArrowRight,
-          trendBadge: "→ Stable",
-          badgeClass: "bg-blue-500/10 text-blue-400 border-blue-500/30",
-          accentColor: "#60A5FA",
-          headline: "Your symptoms have been stable",
+          icon: Minus,
+          trendBadge: "Stable",
+          badgeVariant: "stable" as const,
+          accentColor: HEALTH_COLORS.stable.primary,
+          headline: "Your health trajectory is stable",
           description:
-            "Your symptom levels are holding steady within your expected baseline parameters. Keep logging daily."
+            "Your daily symptom levels remain consistent and within normal post-treatment variation."
         };
       case "Building baseline…":
       default:
         return {
           icon: Layers,
           trendBadge: "Building baseline…",
-          badgeClass: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-          accentColor: "#FBBF24",
-          headline: "Building your health baseline",
-          description: `Complete a few more daily check-ins (${completedCount} of 5 completed) to calculate your personalized recovery trend.`
+          badgeVariant: "baseline" as const,
+          accentColor: HEALTH_COLORS.baseline.primary,
+          headline: "Establishing your health baseline",
+          description: `Log your daily check-in (${completedCount} of 5 recorded) so our clinical algorithms can establish your trajectory.`
         };
     }
   };
 
   const patientName = data?.patient?.name || user?.name || "Avery Stone";
-  const condition = data?.patient?.condition || "General Monitoring & Recovery";
+  const condition = data?.patient?.condition || "Post-Operative Recovery";
   const trend = (data?.trend || data?.status || "Building baseline…") as string;
   const completedCheckIns = data?.completedCheckIns ?? 0;
   const streak = data?.streak ?? 0;
@@ -155,173 +167,147 @@ export default function PatientDashboardPage() {
     <RoleShell
       role="patient"
       title="Patient Dashboard"
-      description="Monitor your daily recovery trend and complete required health check-ins."
+      description="Monitor your recovery trajectory and complete your daily health logs."
       navItems={patientNavItems}
     >
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="space-y-6">
         {/* ── Error State ── */}
         {error && !loading && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 sm:flex-row sm:items-center"
-          >
+          <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#FF453A]/30 bg-[#FF453A]/10 p-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
-              <AlertCircle className="h-6 w-6 text-rose-400 shrink-0" />
+              <AlertCircle className="h-5 w-5 text-[#FF453A] shrink-0" />
               <div>
-                <p className="text-sm font-semibold text-rose-200">Unable to load your dashboard</p>
-                <p className="text-xs text-rose-300/80">{error}</p>
+                <p className="text-sm font-semibold text-[#FF453A]">Unable to load your dashboard</p>
+                <p className="text-xs text-zinc-400">{error}</p>
               </div>
             </div>
             <Button
               onClick={() => loadDashboard()}
               variant="outline"
               size="sm"
-              className="gap-2 border-rose-500/30 text-rose-200 hover:bg-rose-500/20"
+              className="gap-2 border-[#FF453A]/30 text-white hover:bg-[#FF453A]/20"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Try Again
+              Retry
             </Button>
-          </motion.div>
+          </div>
         )}
 
         {/* ── Loading Skeletons ── */}
         {loading && !data && (
-          <div className="space-y-6">
-            {/* Header skeleton */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-2">
-                <Skeleton className="h-8 w-64 bg-white/[0.06]" />
-                <Skeleton className="h-4 w-40 bg-white/[0.04]" />
-              </div>
-              <Skeleton className="h-10 w-36 rounded-xl bg-white/[0.06]" />
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-32 bg-white/[0.04]" />
+              <Skeleton className="h-8 w-64 bg-white/[0.06]" />
             </div>
-
-            {/* Hero cards skeleton */}
-            <div className="grid gap-5 lg:grid-cols-12">
-              <Skeleton className="h-56 rounded-3xl bg-white/[0.04] lg:col-span-7" />
-              <Skeleton className="h-56 rounded-3xl bg-white/[0.04] lg:col-span-5" />
+            <div className="grid gap-4 md:grid-cols-12">
+              <Skeleton className="h-48 rounded-2xl bg-white/[0.04] md:col-span-8" />
+              <Skeleton className="h-48 rounded-2xl bg-white/[0.04] md:col-span-4" />
             </div>
-
-            {/* Main content skeleton */}
-            <div className="grid gap-5 lg:grid-cols-12">
-              <Skeleton className="h-80 rounded-3xl bg-white/[0.04] lg:col-span-8" />
-              <Skeleton className="h-80 rounded-3xl bg-white/[0.04] lg:col-span-4" />
-            </div>
+            <Skeleton className="h-80 rounded-2xl bg-white/[0.04]" />
           </div>
         )}
 
         {/* ── Active Dashboard View ── */}
         {data && (
           <>
-            {/* Header & Greeting Section */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-              className="flex flex-col justify-between gap-4 rounded-3xl border border-white/[0.06] bg-[#0D0D0F] p-6 shadow-sm sm:flex-row sm:items-center sm:p-8"
-            >
+            {/* Header: Editorial date & greeting */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-1">
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                <span className="text-[11px] font-semibold tracking-wider text-zinc-400">
+                  {getFormattedToday()}
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white mt-0.5">
                   {getGreeting(patientName)}
                 </h1>
-                <p className="mt-1 text-xs text-text-muted sm:text-sm">
-                  {condition} · Total Completed Logs: <span className="font-semibold text-foreground">{completedCheckIns}</span>
+                <p className="text-xs text-zinc-400 mt-1">
+                  Condition: <span className="text-zinc-200 font-medium">{condition}</span>
                 </p>
               </div>
 
-              {/* Secondary Streak Badge */}
-              <div className="flex items-center gap-2 self-start rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-2.5 sm:self-center">
-                <Flame className="h-5 w-5 text-amber-400" />
-                <div>
-                  <p className="text-xs font-bold text-amber-300">
+              {/* Streak Pill */}
+              <div className="flex items-center gap-2.5 rounded-xl border border-[#FF9500]/30 bg-[#FF9500]/10 px-3.5 py-2 self-start sm:self-auto shadow-sm shadow-[#FF9500]/15">
+                <Flame className="h-4 w-4 text-[#FF9500] shrink-0" />
+                <div className="text-left">
+                  <p className="text-xs font-bold text-[#FF9500] leading-none">
                     {streak}-Day Streak
                   </p>
-                  <p className="text-[10px] text-amber-400/70">
-                    {streak > 0 ? "Consistent daily logging" : "Start your streak today"}
+                  <p className="text-[10px] text-zinc-300 mt-0.5">
+                    {streak > 0 ? "Daily logs active" : "Start your streak today"}
                   </p>
                 </div>
               </div>
-            </motion.div>
+            </div>
 
-            {/* ── Hero Grid: Trend Status & Daily Check-In CTA ── */}
-            <div className="grid gap-5 lg:grid-cols-12">
-              {/* Trend Status Card */}
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.05 }}
-                className="flex flex-col justify-between rounded-3xl border border-white/[0.06] bg-[#111113] p-6 shadow-md lg:col-span-7"
-              >
+            {/* ── Top Summary Grid ── */}
+            <div className="grid gap-4 lg:grid-cols-12">
+              {/* Primary Symptom Status Card */}
+              <div className="rounded-2xl border border-white/[0.08] bg-[#1C1C1E] p-5 sm:p-6 lg:col-span-7 flex flex-col justify-between shadow-apple-sm">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-                      Current Health Trend
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#FF2D55]/15 text-[#FF2D55]">
+                        <HeartPulse className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="text-xs font-semibold tracking-wide text-zinc-400 uppercase">
+                        Symptom Index Trajectory
+                      </span>
+                    </div>
+                    <Badge variant={trendInfo.badgeVariant}>
+                      <TrendIcon className="h-3 w-3" />
+                      {trendInfo.trendBadge}
+                    </Badge>
+                  </div>
+
+                  <div className="mt-4 flex items-baseline gap-2">
+                    <span className="text-3xl sm:text-4xl font-bold tracking-tight text-white metric-number">
+                      {typeof data.currentSymptomIndex === "number"
+                        ? `${data.currentSymptomIndex.toFixed(0)}`
+                        : "—"}
                     </span>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${trendInfo.badgeClass}`}
-                    >
-                      <TrendIcon className="h-3.5 w-3.5" />
-                      <span>{trendInfo.trendBadge}</span>
+                    <span className="text-sm font-medium text-zinc-400">
+                      / 100
                     </span>
+                  </div>
+
+                  <p className="mt-2 text-sm font-semibold text-zinc-200">
+                    {trendInfo.headline}
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-400 leading-relaxed">
+                    {trendInfo.description}
+                  </p>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-zinc-400">
+                  <span>
+                    Total check-ins: <strong className="text-white">{completedCheckIns}</strong>
+                  </span>
+                  <span>
+                    Last log: <strong className="text-zinc-200">{data.lastCheckInFormatted}</strong>
+                  </span>
+                </div>
+              </div>
+
+              {/* Today's Check-In CTA Card */}
+              <div className="rounded-2xl border border-white/[0.08] bg-[#1C1C1E] p-5 sm:p-6 lg:col-span-5 flex flex-col justify-between shadow-apple-sm">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold tracking-wide text-zinc-400 uppercase">
+                      Today&apos;s Protocol
+                    </span>
+                    <Badge variant={isCompletedToday ? "success" : "adherence"}>
+                      {isCompletedToday ? "Completed" : "Pending"}
+                    </Badge>
                   </div>
 
                   <div className="mt-4">
-                    <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                      {trendInfo.headline}
-                    </h2>
-                    <p className="mt-2 text-xs leading-relaxed text-text-secondary sm:text-sm">
-                      {trendInfo.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center gap-6 border-t border-white/[0.06] pt-4">
-                  <div>
-                    <span className="text-[11px] text-text-muted">Latest Symptom Index</span>
-                    <p className="text-lg font-black tracking-tight text-foreground">
-                      {typeof data.currentSymptomIndex === "number"
-                        ? `${data.currentSymptomIndex.toFixed(0)} / 100`
-                        : "—"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] text-text-muted">Treatment Adherence</span>
-                    <p className="text-lg font-black tracking-tight text-foreground">
-                      {typeof data.currentAdherenceIndex === "number"
-                        ? `${data.currentAdherenceIndex.toFixed(0)}%`
-                        : "—"}
-                    </p>
-                  </div>
-
-                  <div className="ml-auto text-right">
-                    <span className="text-[11px] text-text-muted">Last Recorded Log</span>
-                    <p className="text-xs font-medium text-text-secondary">
-                      {data.lastCheckInFormatted}
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Today's Check-In CTA Card */}
-              <motion.div
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.1 }}
-                className="flex flex-col justify-between space-y-4 rounded-3xl border border-white/[0.06] bg-[#111113] p-6 shadow-md lg:col-span-5"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-3">
                       <div
-                        className="flex h-9 w-9 items-center justify-center rounded-xl"
-                        style={{
-                          background: isCompletedToday
-                            ? "rgba(52,211,153,0.12)"
-                            : "rgba(251,191,36,0.12)",
-                          color: isCompletedToday ? "#34D399" : "#FBBF24"
-                        }}
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                          isCompletedToday
+                            ? "bg-[#30D158]/15 text-[#30D158] border border-[#30D158]/30 shadow-sm shadow-[#30D158]/20"
+                            : "bg-[#0A84FF]/15 text-[#5AC8FA] border border-[#0A84FF]/30 shadow-sm shadow-[#0A84FF]/20"
+                        }`}
                       >
                         {isCompletedToday ? (
                           <CheckCircle2 className="h-5 w-5" />
@@ -330,30 +316,34 @@ export default function PatientDashboardPage() {
                         )}
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-foreground">Daily Check-In</p>
-                        <p className="text-[11px] text-text-muted">
-                          {isCompletedToday ? "Today is recorded" : "Pending for today"}
+                        <h3 className="text-base font-bold text-white">
+                          Daily Health Log
+                        </h3>
+                        <p className="text-xs text-zinc-400">
+                          {isCompletedToday
+                            ? "Recorded for today"
+                            : "Requires 1-2 minutes"}
                         </p>
                       </div>
                     </div>
 
-                    <Badge variant={isCompletedToday ? "recovery" : "warning"}>
-                      {isCompletedToday ? "Completed" : "Pending"}
-                    </Badge>
+                    <p className="mt-3 text-xs text-zinc-400 leading-relaxed">
+                      {isCompletedToday
+                        ? "Your response has been analyzed and synchronized with your physician's clinical monitoring board."
+                        : "Record your symptoms and medication adherence to keep your recovery trend accurate."}
+                    </p>
                   </div>
-
-                  <p className="mt-4 text-xs leading-relaxed text-text-secondary sm:text-sm">
-                    {isCompletedToday
-                      ? "You have completed today's daily log. Your response data has been analyzed and sent to your clinical team."
-                      : "Record your daily symptoms, medication adherence, and vitals to keep your recovery trajectory updated."}
-                  </p>
                 </div>
 
-                <div className="pt-2">
+                <div className="mt-6 pt-3">
                   <Button
                     asChild
-                    variant={isCompletedToday ? "secondary" : "recovery"}
-                    className="w-full h-11 text-xs sm:text-sm font-semibold gap-2"
+                    variant={isCompletedToday ? "secondary" : "default"}
+                    className={`w-full h-10 text-xs sm:text-sm font-bold gap-2 ${
+                      !isCompletedToday
+                        ? "bg-[#0A84FF] text-white hover:bg-[#0A84FF]/90 shadow-sm shadow-[#0A84FF]/25"
+                        : ""
+                    }`}
                   >
                     <Link href="/patient/check-in">
                       {isCompletedToday ? "Review Today's Answers" : "Start Today's Check-In"}
@@ -361,85 +351,90 @@ export default function PatientDashboardPage() {
                     </Link>
                   </Button>
                 </div>
-              </motion.div>
+              </div>
             </div>
 
-            {/* ── Main Section: Symptom Index Chart & Recent Check-Ins ── */}
-            <div className="grid gap-5 lg:grid-cols-12">
+            {/* ── Key Metrics & Chart Section ── */}
+            <div className="grid gap-4 lg:grid-cols-12">
               {/* Symptom Index Chart */}
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.15 }}
-                className="lg:col-span-8"
-              >
+              <div className="lg:col-span-8">
                 <SymptomChart
                   data={data.symptomChartData}
-                  title="Symptom Index Trajectory"
-                  description="Daily symptom scores (0–100 scale; 100 = symptom-free) with 7-day EMA trend smoothing."
+                  title="Symptom Index History"
+                  description="Daily symptom index (0–100 scale, higher is better) with 7-day EMA trend smoothing."
                 />
-              </motion.div>
+              </div>
 
-              {/* Recent Check-Ins Card */}
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="flex flex-col justify-between rounded-3xl border border-white/[0.06] bg-[#0D0D0F] p-6 shadow-sm lg:col-span-4"
-              >
-                <div>
+              {/* History & Quick Metrics Column */}
+              <div className="lg:col-span-4 space-y-4">
+                {/* Secondary metric: Adherence (Vibrant Apple Blue) */}
+                <div className="rounded-2xl border border-white/[0.08] bg-[#1C1C1E] p-5 shadow-apple-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                      Treatment Adherence
+                    </span>
+                    <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#0A84FF]/15 text-[#5AC8FA] border border-[#0A84FF]/30">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-1">
+                    <span className="text-2xl font-bold text-white metric-number">
+                      {typeof data.currentAdherenceIndex === "number"
+                        ? `${data.currentAdherenceIndex.toFixed(0)}%`
+                        : "—"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    Calculated adherence to prescribed treatment and medication.
+                  </p>
+                </div>
+
+                {/* Recent Check-Ins List */}
+                <div className="rounded-2xl border border-white/[0.08] bg-[#1C1C1E] p-5">
                   <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
                     <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-text-muted" />
-                      <h3 className="text-sm font-bold text-foreground">Recent Check-Ins</h3>
+                      <Calendar className="h-4 w-4 text-zinc-400" />
+                      <h3 className="text-xs font-semibold text-white uppercase tracking-wide">
+                        Recent Logs
+                      </h3>
                     </div>
-                    <span className="text-[11px] font-medium text-text-muted">
-                      Last 7 days
-                    </span>
+                    <span className="text-[11px] text-zinc-400">Past 7 Days</span>
                   </div>
 
                   {data.recentCheckIns.length === 0 ? (
-                    <div className="flex h-48 flex-col items-center justify-center p-4 text-center text-xs text-text-muted">
-                      <Clock className="h-7 w-7 text-text-muted/60 mb-2" />
-                      <p className="font-semibold text-text-secondary">No check-in history yet</p>
-                      <p className="mt-1">Complete your first daily check-in to begin tracking.</p>
+                    <div className="py-6 text-center text-xs text-zinc-400">
+                      No previous check-in logs recorded.
                     </div>
                   ) : (
-                    <div className="mt-3 divide-y divide-white/[0.04]">
+                    <div className="mt-2 divide-y divide-white/[0.06]">
                       {data.recentCheckIns.map((ci) => (
                         <div
                           key={ci.id}
-                          className="flex items-center justify-between py-3 text-xs"
+                          className="flex items-center justify-between py-2.5 text-xs"
                         >
                           <div className="flex items-center gap-2.5">
                             <span
                               className={`h-2 w-2 rounded-full ${
-                                ci.completed ? "bg-emerald-400 shadow-sm shadow-emerald-500/50" : "bg-zinc-600"
+                                ci.completed ? "bg-[#30D158]" : "bg-zinc-600"
                               }`}
                             />
-                            <span className="font-medium text-foreground">
+                            <span className="font-medium text-zinc-200">
                               {ci.displayDate}
                             </span>
                           </div>
 
                           <Badge
-                            variant={ci.completed ? "recovery" : "ghost"}
-                            className="text-[10px] py-0 px-2"
+                            variant={ci.completed ? "success" : "baseline"}
+                            className="text-[10px] px-2 py-0.5"
                           >
-                            {ci.completed ? "Completed" : "Missed"}
+                            {ci.completed ? "Logged" : "Missed"}
                           </Badge>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
-
-                <div className="mt-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-[11px] text-text-muted">
-                  <p>
-                    Daily consistency helps provide accurate clinical trends for your physician.
-                  </p>
-                </div>
-              </motion.div>
+              </div>
             </div>
           </>
         )}
@@ -447,3 +442,4 @@ export default function PatientDashboardPage() {
     </RoleShell>
   );
 }
+

@@ -13,7 +13,6 @@ import {
   Menu,
   Search,
   Settings,
-  User,
   X
 } from "lucide-react";
 
@@ -42,19 +41,19 @@ const roleAccent: Record<
   { color: string; dim: string; border: string }
 > = {
   patient: {
-    color: "#34D399",
-    dim: "rgba(52,211,153,0.10)",
-    border: "rgba(52,211,153,0.20)"
+    color: "#FFFFFF",
+    dim: "rgba(255,255,255,0.06)",
+    border: "rgba(255,255,255,0.12)"
   },
   doctor: {
-    color: "#818CF8",
-    dim: "rgba(129,140,248,0.10)",
-    border: "rgba(129,140,248,0.20)"
+    color: "#FFFFFF",
+    dim: "rgba(255,255,255,0.06)",
+    border: "rgba(255,255,255,0.12)"
   },
   admin: {
-    color: "#A1A1AA",
-    dim: "rgba(161,161,170,0.08)",
-    border: "rgba(161,161,170,0.16)"
+    color: "#FFFFFF",
+    dim: "rgba(255,255,255,0.06)",
+    border: "rgba(255,255,255,0.12)"
   }
 };
 
@@ -322,22 +321,22 @@ export function RoleShell({ role, navItems, children }: RoleShellProps) {
       <div className="flex flex-col lg:pl-[260px]">
         {/* Top bar */}
         <header
-          className="glass sticky top-0 z-30 flex h-14 items-center justify-between px-5 sm:px-6"
-          style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}
+          className="sticky top-0 z-30 flex h-14 items-center justify-between px-5 sm:px-6 bg-[#000000]/90 backdrop-blur-md"
+          style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}
         >
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(true)}
-              className="transition-apple-fast rounded-xl border border-white/[0.07] p-2 text-text-muted hover:text-foreground lg:hidden"
+              className="transition-apple-fast rounded-lg border border-white/[0.08] p-2 text-zinc-400 hover:text-white lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             {/* Breadcrumb */}
-            <div className="hidden items-center gap-1.5 text-xs text-text-muted sm:flex">
-              <span>Pulse</span>
-              <ChevronRight className="h-3 w-3 opacity-40" />
-              <span className="font-medium capitalize text-text-secondary">
+            <div className="hidden items-center gap-2 text-xs text-zinc-400 sm:flex">
+              <span className="font-semibold text-zinc-300">Pulse</span>
+              <ChevronRight className="h-3 w-3 text-zinc-600" />
+              <span className="font-semibold capitalize text-zinc-100">
                 {role}
               </span>
             </div>
@@ -348,7 +347,7 @@ export function RoleShell({ role, navItems, children }: RoleShellProps) {
             <div className="relative">
               <button
                 onClick={() => setNotifOpen((v) => !v)}
-                className="transition-apple-fast relative rounded-xl border border-white/[0.07] p-2 text-text-muted hover:text-foreground"
+                className="transition-apple-fast relative rounded-lg border border-white/[0.08] p-2 text-zinc-400 hover:text-white"
               >
                 <Bell className="h-4 w-4" />
                 <span
@@ -360,32 +359,20 @@ export function RoleShell({ role, navItems, children }: RoleShellProps) {
               <AnimatePresence>
                 {notifOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                    transition={{
-                      type: "spring",
-                      bounce: 0.15,
-                      duration: 0.35
-                    }}
-                    className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-2xl"
-                    style={{
-                      background: "#18181B",
-                      border: "1px solid rgba(255,255,255,0.08)",
-                      boxShadow: "0 16px 48px rgba(0,0,0,0.7)"
-                    }}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-xl bg-[#1C1C1E] border border-white/[0.10] shadow-apple-md"
                   >
                     <div
-                      className="flex items-center justify-between px-4 py-3"
-                      style={{
-                        borderBottom: "1px solid rgba(255,255,255,0.06)"
-                      }}
+                      className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08]"
                     >
-                      <span className="text-xs font-semibold text-foreground">
+                      <span className="text-xs font-semibold text-white">
                         Notifications
                       </span>
                       <span
-                        className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                        className="rounded-md px-1.5 py-0.5 text-[10px] font-semibold"
                         style={{ background: accent.dim, color: accent.color }}
                       >
                         3 new
@@ -393,19 +380,16 @@ export function RoleShell({ role, navItems, children }: RoleShellProps) {
                     </div>
                     <div className="space-y-1 p-2">
                       {notifications[role].map((msg, i) => (
-                        <motion.div
+                        <div
                           key={i}
-                          initial={{ opacity: 0, x: -6 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: i * 0.04 }}
-                          className="transition-apple-fast flex cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2.5 text-xs text-text-secondary hover:bg-white/[0.04]"
+                          className="flex cursor-pointer items-start gap-2.5 rounded-lg px-3 py-2 text-xs text-zinc-300 hover:bg-white/[0.05]"
                         >
                           <span
                             className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full"
                             style={{ background: accent.color }}
                           />
                           {msg}
-                        </motion.div>
+                        </div>
                       ))}
                     </div>
                   </motion.div>
@@ -414,32 +398,29 @@ export function RoleShell({ role, navItems, children }: RoleShellProps) {
             </div>
 
             {/* Settings */}
-            <button className="transition-apple-fast rounded-xl border border-white/[0.07] p-2 text-text-muted hover:text-foreground">
+            <button className="transition-apple-fast rounded-lg border border-white/[0.08] p-2 text-zinc-400 hover:text-white">
               <Settings className="h-4 w-4" />
             </button>
 
             {/* Avatar */}
-            <button className="transition-apple-fast flex items-center gap-2 rounded-xl border border-white/[0.07] px-2 py-1.5 hover:bg-white/[0.04]">
+            <div className="flex items-center gap-2 rounded-lg border border-white/[0.08] px-2 py-1.5 bg-white/[0.02]">
               <div
-                className="flex h-6 w-6 items-center justify-center rounded-lg text-[10px] font-bold"
+                className="flex h-5 w-5 items-center justify-center rounded-md text-[10px] font-bold"
                 style={{ background: accent.dim, color: accent.color }}
               >
                 {initials}
               </div>
-              <User className="h-3 w-3 text-text-muted" />
-            </button>
+              <span className="text-xs font-semibold text-zinc-200 hidden sm:inline">
+                {userName.split(" ")[0]}
+              </span>
+            </div>
           </div>
         </header>
 
         {/* Page content */}
-        <motion.main
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-          className="flex-1 p-5 sm:p-6 lg:p-8"
-        >
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           {children}
-        </motion.main>
+        </main>
       </div>
     </div>
   );

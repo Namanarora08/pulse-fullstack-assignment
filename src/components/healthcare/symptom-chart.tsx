@@ -19,6 +19,7 @@ import {
   CardHeader,
   CardTitle
 } from "@/components/ui/card";
+import { HEALTH_COLORS } from "@/lib/colors";
 
 export interface SymptomChartPoint {
   date: string;
@@ -37,7 +38,7 @@ interface SymptomChartProps {
 export function SymptomChart({
   data,
   title = "Symptom Index Trajectory",
-  description = "Chronological severity trajectory (100 = symptom-free, 0 = severe symptoms) with 7-day EMA smoothing."
+  description = "Chronological recovery trajectory (100 = symptom-free, 0 = severe symptoms) with 7-day EMA smoothing."
 }: SymptomChartProps) {
   const validData = (data || []).filter(
     (d) => d.symptomIndex !== null && d.symptomIndex !== undefined
@@ -45,30 +46,30 @@ export function SymptomChart({
 
   if (!data || data.length === 0 || validData.length === 0) {
     return (
-      <Card className="border-slate-200/80 shadow-sm dark:border-slate-800">
+      <Card className="bg-[#1C1C1E] border-white/[0.08] shadow-apple-sm">
         <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF3B30]/10 text-[#FF3B30] border border-[#FF3B30]/25">
               <Activity className="h-4 w-4" />
             </span>
             <div>
-              <CardTitle className="text-base font-bold text-slate-900 dark:text-white">
+              <CardTitle className="text-sm font-semibold text-white">
                 {title}
               </CardTitle>
-              <CardDescription className="text-xs text-slate-500">
+              <CardDescription className="text-xs text-zinc-400">
                 {description}
               </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-6 text-center dark:border-slate-800 dark:bg-slate-900/30">
-            <Activity className="h-8 w-8 text-slate-400" />
-            <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+          <div className="flex h-56 flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] bg-[#121214] p-6 text-center">
+            <Activity className="h-7 w-7 text-zinc-500 mb-2" />
+            <p className="text-sm font-medium text-zinc-300">
               No Symptom Index data recorded
             </p>
-            <p className="text-xs text-slate-500">
-              Check-in responses will appear here as the patient logs daily symptoms.
+            <p className="text-xs text-zinc-500 mt-0.5 max-w-sm">
+              Daily symptom scores and 7-day EMA trend will render as check-ins are logged.
             </p>
           </div>
         </CardContent>
@@ -80,23 +81,23 @@ export function SymptomChart({
   const chartPoints = data.map((d) => ({
     label: d.label || d.date?.slice(5, 10) || "Day",
     date: d.date,
-    "Daily Index": d.symptomIndex !== null && d.symptomIndex !== undefined ? d.symptomIndex : null,
-    "EMA Trend": d.symptomEMA !== null && d.symptomEMA !== undefined ? d.symptomEMA : null
+    "Daily Score": d.symptomIndex !== null && d.symptomIndex !== undefined ? d.symptomIndex : null,
+    "7-Day Trend (EMA)": d.symptomEMA !== null && d.symptomEMA !== undefined ? d.symptomEMA : null
   }));
 
   return (
-    <Card className="border-slate-200/80 shadow-sm dark:border-slate-800">
+    <Card className="bg-[#1C1C1E] border-white/[0.08] shadow-apple-sm">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF3B30]/10 text-[#FF3B30] border border-[#FF3B30]/25">
               <Activity className="h-4 w-4" />
             </span>
             <div>
-              <CardTitle className="text-base font-bold text-slate-900 dark:text-white">
+              <CardTitle className="text-sm font-bold text-white">
                 {title}
               </CardTitle>
-              <CardDescription className="text-xs text-slate-500">
+              <CardDescription className="text-xs text-zinc-400">
                 {description}
               </CardDescription>
             </div>
@@ -104,29 +105,29 @@ export function SymptomChart({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="h-64 w-full pt-2">
+        <div className="h-64 w-full pt-3">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={chartPoints}
-              margin={{ left: -15, right: 12, top: 10, bottom: 0 }}
+              margin={{ left: -20, right: 12, top: 10, bottom: 0 }}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
-                stroke="rgba(148, 163, 184, 0.15)"
+                stroke="rgba(255, 255, 255, 0.06)"
               />
               <XAxis
                 dataKey="label"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: "#8E8E93" }}
               />
               <YAxis
                 domain={[0, 100]}
                 ticks={[0, 25, 50, 75, 100]}
                 tickLine={false}
                 axisLine={false}
-                tick={{ fontSize: 11, fill: "#94a3b8" }}
+                tick={{ fontSize: 11, fill: "#8E8E93" }}
               />
               <Tooltip
                 formatter={(value: unknown, name: unknown) => [
@@ -135,37 +136,39 @@ export function SymptomChart({
                 ]}
                 labelFormatter={(label) => `Date: ${String(label ?? "")}`}
                 contentStyle={{
-                  borderRadius: "10px",
-                  border: "1px solid rgba(226, 232, 240, 0.9)",
-                  backgroundColor: "rgba(255, 255, 255, 0.96)",
-                  boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.08)",
+                  borderRadius: "8px",
+                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  backgroundColor: "#18181B",
+                  boxShadow: "0 8px 24px rgba(0, 0, 0, 0.6)",
                   fontSize: "12px",
+                  color: "#FAFAFA",
                   padding: "8px 12px"
                 }}
+                itemStyle={{ color: "#E4E4E7", fontSize: "12px" }}
               />
               <Legend
                 verticalAlign="top"
                 align="right"
                 iconType="circle"
-                wrapperStyle={{ fontSize: "11px", paddingBottom: "8px" }}
+                wrapperStyle={{ fontSize: "11px", paddingBottom: "12px" }}
               />
               <Line
                 type="monotone"
-                dataKey="Daily Index"
-                stroke="#f43f5e"
+                dataKey="Daily Score"
+                stroke="#FF6961"
                 strokeWidth={1.5}
-                strokeDasharray="4 4"
-                dot={{ r: 2.5, fill: "#f43f5e" }}
-                activeDot={{ r: 5, fill: "#f43f5e" }}
+                strokeDasharray="3 3"
+                dot={{ r: 2.5, fill: "#FF6961" }}
+                activeDot={{ r: 4.5, fill: "#FF6961" }}
                 connectNulls
               />
               <Line
                 type="monotone"
-                dataKey="EMA Trend"
-                stroke="#e11d48"
-                strokeWidth={3}
+                dataKey="7-Day Trend (EMA)"
+                stroke={HEALTH_COLORS.symptom.primary}
+                strokeWidth={2.5}
                 dot={false}
-                activeDot={{ r: 6, fill: "#e11d48" }}
+                activeDot={{ r: 5.5, fill: HEALTH_COLORS.symptom.primary, stroke: "#FFFFFF", strokeWidth: 1.5 }}
                 connectNulls
               />
             </LineChart>
@@ -175,3 +178,4 @@ export function SymptomChart({
     </Card>
   );
 }
+
