@@ -10,14 +10,14 @@
     --card-foreground: 0 0% 98%;
     --popover: 240 3% 11%;
     --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 100%;
-    --primary-foreground: 0 0% 0%;
+    --primary: 211 100% 52%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 240 3% 17%;
     --secondary-foreground: 0 0% 98%;
     --muted: 240 3% 17%;
     --muted-foreground: 240 2% 65%;
-    --accent: 240 3% 20%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 348 100% 61%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 3 100% 59%;
     --destructive-foreground: 0 0% 100%;
     --border: 240 2% 24%;
@@ -25,8 +25,10 @@
     --ring: 211 100% 52%;
     --radius: 0.875rem;
     --symptom: 348 100% 61%;
-    --adherence: 211 100% 52%;
+    --adherence: 190 96% 54%;
     --improving: 142 66% 52%;
+    --activity: 348 100% 61%;
+    --oxygen: 190 96% 54%;
     --stable: 240 2% 65%;
     --baseline: 240 2% 55%;
   }
@@ -68,8 +70,13 @@ input, select, textarea { color-scheme: dark; }
 [class*="focus:border-emerald"], [class*="focus:ring-emerald"] { --tw-ring-color: hsl(var(--ring)); }
 [class*="bg-emerald-600"] { background-color: hsl(var(--primary)) !important; color: hsl(var(--primary-foreground)) !important; }
 [class*="text-emerald-600"], [class*="text-emerald-700"], [class*="text-emerald-800"] { color: hsl(var(--improving)) !important; }
-[class*="bg-emerald-100"], [class*="bg-emerald-950"] { background-color: hsl(var(--secondary)) !important; }
-[class*="text-white"], [class*="text-zinc-100"], [class*="text-zinc-200"] { color: hsl(var(--foreground)) !important; }
+  [class*="bg-emerald-100"] { background-color: hsl(var(--improving) / .14) !important; }
+  [class*="bg-emerald-950"] { background-color: hsl(var(--improving) / .18) !important; }
+  [class*="bg-blue-50"] { background-color: hsl(var(--adherence) / .14) !important; }
+  [class*="bg-blue-950"] { background-color: hsl(var(--adherence) / .18) !important; }
+  [class*="bg-rose-50"], [class*="bg-red-50"] { background-color: hsl(var(--symptom) / .14) !important; }
+  [class*="bg-rose-950"], [class*="bg-red-950"] { background-color: hsl(var(--symptom) / .18) !important; }
+  [class*="text-white"], [class*="text-zinc-100"], [class*="text-zinc-200"] { color: hsl(var(--foreground)) !important; }
 [class*="text-zinc-300"], [class*="text-zinc-400"], [class*="text-zinc-600"] { color: hsl(var(--muted-foreground)) !important; }
 [class*="bg-[#1C1C1E]"], [class*="bg-[#121214]"], [class*="bg-[#111113]"] { background-color: hsl(var(--card)) !important; }
 [class*="border-white/"] { border-color: hsl(var(--border)) !important; }
