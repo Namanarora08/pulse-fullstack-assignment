@@ -26,6 +26,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} bg-background`}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <body className="bg-background font-sans text-foreground antialiased">
