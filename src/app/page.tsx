@@ -21,8 +21,8 @@ export default function Home() {
   const [selectedRole, setSelectedRole] = useState<RoleType>();
   const selectRole = (role: RoleType) => { setSelectedRole(role); router.push(`/login?role=${role}`); };
 
-  return <div className="min-h-screen bg-background text-foreground">
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-xl">
+  return <div className="min-h-screen overflow-hidden bg-background text-foreground">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight"><span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Activity className="size-4" /></span>Pulse</Link>
         <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><span className="size-1.5 rounded-full bg-[hsl(var(--improving))]" />Post-discharge health monitoring</div>
@@ -31,16 +31,16 @@ export default function Home() {
     </header>
 
     <main>
-      <section className="mx-auto max-w-6xl px-5 pb-20 pt-20 sm:px-8 lg:pb-28 lg:pt-32">
-        <div className="grid items-center gap-16 lg:grid-cols-[1.05fr_.95fr]">
+      <section className="mx-auto max-w-6xl px-5 pb-20 pt-16 sm:px-8 lg:pb-28 lg:pt-28">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_.95fr]">
           <div className="max-w-xl">
-            <p className="mb-6 text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground">Post-discharge health monitoring</p>
-            <h1 className="text-balance text-5xl font-bold leading-[.98] tracking-[-.06em] sm:text-6xl lg:text-7xl">Stay close to your recovery.</h1>
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[hsl(var(--adherence)/.28)] bg-[hsl(var(--adherence)/.1)] px-3 py-1.5 text-xs font-semibold text-[hsl(var(--adherence))]"><span className="size-1.5 rounded-full bg-[hsl(var(--improving))]" />Post-discharge health monitoring</div>
+            <h1 className="text-balance text-5xl font-bold leading-[.98] tracking-[-.06em] sm:text-6xl lg:text-7xl">Recovery, made <span className="text-[hsl(var(--adherence))]">visible.</span></h1>
             <p className="mt-7 max-w-lg text-base leading-7 text-muted-foreground">Pulse turns the days after discharge into a clear, connected health journey — for patients and the people caring for them.</p>
             <div className="mt-9 flex flex-wrap gap-3"><Button asChild size="lg"><Link href="/login">Open your portal <ArrowRight data-icon="inline-end" /></Link></Button><Button asChild size="lg" variant="outline"><Link href="/login?role=doctor">For clinicians</Link></Button></div>
             <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">{["Encrypted", "Care-team connected", "HIPAA ready"].map((item) => <span key={item} className="flex items-center gap-1.5"><CheckCircle2 className="size-3.5 text-muted-foreground" />{item}</span>)}</div>
           </div>
-          <div className="health-surface p-6 sm:p-8"><p className="text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Choose your workspace</p><h2 className="mt-3 text-2xl font-semibold tracking-tight">Welcome to Pulse</h2><p className="mt-1 text-sm text-muted-foreground">A focused place for every part of recovery.</p><div className="mt-7"><RoleSelectionCards selectedRole={selectedRole} onSelectRole={selectRole} /></div></div>
+          <div className="health-surface relative overflow-hidden border-[hsl(var(--adherence)/.28)] bg-card/90 p-6 shadow-2xl shadow-[hsl(var(--adherence)/.08)] sm:p-8"><div className="absolute right-0 top-0 h-32 w-32 rounded-full bg-[hsl(var(--adherence)/.12)] blur-3xl" /><div className="relative"><div className="flex items-center justify-between"><p className="text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Choose your workspace</p><HeartPulse className="size-5 text-[hsl(var(--symptom))]" /></div><h2 className="mt-3 text-2xl font-semibold tracking-tight">Welcome to Pulse</h2><p className="mt-1 text-sm text-muted-foreground">A focused place for every part of recovery.</p><div className="mt-7"><RoleSelectionCards selectedRole={selectedRole} onSelectRole={selectRole} /></div></div></div>
         </div>
       </section>
 
