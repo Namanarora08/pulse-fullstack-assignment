@@ -3,329 +3,49 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import {
-  Activity,
-  ArrowRight,
-  CheckCircle2,
-  HeartPulse,
-  Stethoscope,
-  Zap,
-  BarChart3,
-  Bell,
-  Lock
-} from "lucide-react";
-
-import { AnimatedBackground } from "@/components/auth/animated-background";
-import {
-  RoleSelectionCards,
-  RoleType
-} from "@/components/auth/role-selection-cards";
+import { Activity, ArrowRight, BarChart3, Bell, CheckCircle2, HeartPulse, Lock, Stethoscope, Zap } from "lucide-react";
+import { RoleSelectionCards, RoleType } from "@/components/auth/role-selection-cards";
 import { Button } from "@/components/ui/button";
 
-/* ── Fade-up variants ───────────────────────────────────────────────── */
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.55, delay, ease: "easeOut" as const }
-});
-
-/* ── Feature tiles ──────────────────────────────────────────────────── */
 const features = [
-  {
-    icon: HeartPulse,
-    title: "Daily Check-ins",
-    desc: "Quick health questions you can answer in under a minute. Simple as swiping.",
-    color: "#34D399"
-  },
-  {
-    icon: Stethoscope,
-    title: "Doctor Dashboard",
-    desc: "Doctors see your progress, flag concerns, and stay in the loop.",
-    color: "#818CF8"
-  },
-  {
-    icon: BarChart3,
-    title: "Your Health History",
-    desc: "See your recovery over time with simple charts. No confusion.",
-    color: "#60A5FA"
-  },
-  {
-    icon: Bell,
-    title: "Reminders",
-    desc: "Get notified about meds, check-ins, and follow-ups when you need them.",
-    color: "#FBBF24"
-  },
-  {
-    icon: Lock,
-    title: "Secure & Private",
-    desc: "Your data is encrypted and only shared with your care team.",
-    color: "#A1A1AA"
-  },
-  {
-    icon: Zap,
-    title: "Always Up-to-Date",
-    desc: "Your doctors have the latest info. Real-time syncing, no delays.",
-    color: "#34D399"
-  }
-];
-
-const trustBadges = [
-  "Encrypted",
-  "Verified",
-  "Connected to hospitals",
-  "HIPAA compliant"
+  { icon: HeartPulse, title: "Daily check-ins", desc: "A minute to capture how recovery is really going.", color: "text-[hsl(var(--symptom))]" },
+  { icon: Stethoscope, title: "Clinical visibility", desc: "Care teams see meaningful changes between visits.", color: "text-[hsl(var(--adherence))]" },
+  { icon: BarChart3, title: "Clear health history", desc: "Trends that make progress easier to understand.", color: "text-[hsl(var(--improving))]" },
+  { icon: Bell, title: "Gentle reminders", desc: "Stay consistent with the care plan that supports you.", color: "text-[hsl(var(--adherence))]" },
+  { icon: Lock, title: "Private by design", desc: "Your health information stays with your care team.", color: "text-muted-foreground" },
+  { icon: Zap, title: "Always current", desc: "The latest signal is available when it matters.", color: "text-[hsl(var(--improving))]" }
 ];
 
 export default function Home() {
   const router = useRouter();
-  const [selectedRole, setSelectedRole] = useState<RoleType | undefined>(
-    undefined
-  );
+  const [selectedRole, setSelectedRole] = useState<RoleType>();
+  const selectRole = (role: RoleType) => { setSelectedRole(role); router.push(`/login?role=${role}`); };
 
-  const handleSelectRole = (role: RoleType) => {
-    setSelectedRole(role);
-    router.push(`/login?role=${role}`);
-  };
+  return <div className="min-h-screen bg-background text-foreground">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight"><span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Activity className="size-4" /></span>Pulse</Link>
+        <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><span className="size-1.5 rounded-full bg-[hsl(var(--improving))]" />Post-discharge health monitoring</div>
+        <Button asChild variant="outline" size="sm"><Link href="/login">Sign in <ArrowRight data-icon="inline-end" /></Link></Button>
+      </div>
+    </header>
 
-  return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-background text-foreground">
-      <AnimatedBackground />
-
-      {/* ── Nav ───────────────────────────────────────────────────── */}
-      <header
-        className="glass sticky top-0 z-40 w-full"
-        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}
-      >
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-recovery/20 bg-recovery/10">
-              <Activity className="h-4 w-4 text-recovery" />
-            </div>
-            <span className="text-sm font-semibold tracking-tight text-foreground">
-              Pulse
-            </span>
-          </Link>
-
-          <div className="hidden items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1 sm:flex">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-recovery/60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-recovery" />
-            </span>
-            <span className="text-xs text-text-muted">
-              Clinical Discharge Gateway
-            </span>
+    <main>
+      <section className="mx-auto max-w-6xl px-5 pb-20 pt-20 sm:px-8 lg:pb-28 lg:pt-32">
+        <div className="grid items-center gap-16 lg:grid-cols-[1.05fr_.95fr]">
+          <div className="max-w-xl">
+            <p className="mb-6 text-xs font-semibold uppercase tracking-[.18em] text-muted-foreground">Post-discharge health monitoring</p>
+            <h1 className="text-balance text-5xl font-bold leading-[.98] tracking-[-.06em] sm:text-6xl lg:text-7xl">Stay close to your recovery.</h1>
+            <p className="mt-7 max-w-lg text-base leading-7 text-muted-foreground">Pulse turns the days after discharge into a clear, connected health journey — for patients and the people caring for them.</p>
+            <div className="mt-9 flex flex-wrap gap-3"><Button asChild size="lg"><Link href="/login">Open your portal <ArrowRight data-icon="inline-end" /></Link></Button><Button asChild size="lg" variant="outline"><Link href="/login?role=doctor">For clinicians</Link></Button></div>
+            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">{["Encrypted", "Care-team connected", "HIPAA ready"].map((item) => <span key={item} className="flex items-center gap-1.5"><CheckCircle2 className="size-3.5 text-muted-foreground" />{item}</span>)}</div>
           </div>
-
-          <Button asChild variant="secondary" size="sm">
-            <Link href="/login">
-              Sign in <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </Button>
+          <div className="health-surface p-6 sm:p-8"><p className="text-xs font-semibold uppercase tracking-[.16em] text-muted-foreground">Choose your workspace</p><h2 className="mt-3 text-2xl font-semibold tracking-tight">Welcome to Pulse</h2><p className="mt-1 text-sm text-muted-foreground">A focused place for every part of recovery.</p><div className="mt-7"><RoleSelectionCards selectedRole={selectedRole} onSelectRole={selectRole} /></div></div>
         </div>
-      </header>
+      </section>
 
-      {/* ── Hero ──────────────────────────────────────────────────── */}
-      <main className="relative z-10">
-        <section className="mx-auto max-w-6xl px-6 pb-16 pt-20 lg:pb-24 lg:pt-28">
-          <div className="grid items-center gap-16 lg:grid-cols-2">
-            {/* Left — copy */}
-            <div className="space-y-8">
-              <motion.div {...fadeUp(0.1)}>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-text-secondary">
-                  <Zap className="h-3 w-3 text-recovery" />
-                  Post-Discharge Intelligence Platform
-                </span>
-              </motion.div>
-
-              <motion.div {...fadeUp(0.18)} className="space-y-4">
-                <h1 className="text-5xl font-bold leading-[1.05] tracking-tighter text-foreground lg:text-6xl xl:text-7xl">
-                  Recovery,{" "}
-                  <span className="gradient-text-green">connected.</span>
-                </h1>
-                <p className="max-w-md text-base leading-relaxed text-text-secondary">
-                  Patients stay seamlessly connected with their clinical team
-                  after discharge — through intelligent check-ins, medication
-                  tracking, and automated recovery insights.
-                </p>
-              </motion.div>
-
-              <motion.div
-                {...fadeUp(0.26)}
-                className="flex flex-wrap items-center gap-4"
-              >
-                <Button
-                  asChild
-                  size="lg"
-                  variant="recovery"
-                  className="rounded-xl px-6"
-                >
-                  <Link href="/login">
-                    Get Started <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="outline">
-                  <Link href="/login?role=doctor">Doctor Login</Link>
-                </Button>
-              </motion.div>
-
-              <motion.div
-                {...fadeUp(0.32)}
-                className="flex flex-wrap items-center gap-5"
-              >
-                {trustBadges.map((b) => (
-                  <div
-                    key={b}
-                    className="flex items-center gap-1.5 text-xs text-text-muted"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5 text-recovery/70" />
-                    {b}
-                  </div>
-                ))}
-              </motion.div>
-            </div>
-
-            {/* Right — role selector card */}
-            <motion.div
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
-            >
-              <div
-                className="rounded-3xl p-7"
-                style={{
-                  background: "hsl(var(--card))",
-                  border: "1px solid rgba(255,255,255,0.07)",
-                  boxShadow:
-                    "0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04)"
-                }}
-              >
-                <div className="mb-6">
-                  <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                    Access your portal
-                  </h2>
-                  <p className="mt-1 text-sm text-text-muted">
-                    Select your role to continue.
-                  </p>
-                </div>
-
-                <RoleSelectionCards
-                  selectedRole={selectedRole}
-                  onSelectRole={handleSelectRole}
-                />
-
-                <p className="mt-6 text-center text-xs text-text-muted">
-                  Need help?{" "}
-                  <span className="text-text-secondary">
-                    Call 1800-PULSE-CARE
-                  </span>
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* ── Features grid ─────────────────────────────────────── */}
-        <section className="mx-auto max-w-6xl px-6 pb-24">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="mb-12 text-center"
-          >
-            <h2 className="text-3xl font-bold tracking-tight text-foreground lg:text-4xl">
-              Everything your care team needs
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-base text-text-muted">
-              One platform. Three roles. Complete post-discharge care.
-            </p>
-          </motion.div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((f, i) => {
-              const Icon = f.icon;
-              return (
-                <motion.div
-                  key={f.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.45, delay: i * 0.06 }}
-                  whileHover={{ y: -3 }}
-                  className="transition-apple group rounded-2xl p-6"
-                  style={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid rgba(255,255,255,0.06)"
-                  }}
-                >
-                  <div
-                    className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl"
-                    style={{
-                      background: `${f.color}14`,
-                      border: `1px solid ${f.color}28`,
-                      color: f.color
-                    }}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mb-1.5 text-sm font-semibold text-foreground">
-                    {f.title}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-text-muted">
-                    {f.desc}
-                  </p>
-                </motion.div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* ── Stats band ────────────────────────────────────────── */}
-        <section className="border-t border-white/[0.05] py-16">
-          <div className="mx-auto max-w-6xl px-6">
-            <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-              {[
-                { value: "98.4%", label: "Average adherence rate" },
-                { value: "< 60s", label: "Daily check-in time" },
-                { value: "14 days", label: "Average streak length" },
-                { value: "99.9%", label: "Platform uptime" }
-              ].map((s, i) => (
-                <motion.div
-                  key={s.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.08 }}
-                  className="text-center"
-                >
-                  <p className="metric-number text-3xl font-bold tracking-tighter text-foreground">
-                    {s.value}
-                  </p>
-                  <p className="mt-1 text-xs text-text-muted">{s.label}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-
-      {/* ── Footer ────────────────────────────────────────────────── */}
-      <footer className="border-t border-white/[0.05] py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-recovery/10">
-              <Activity className="h-3.5 w-3.5 text-recovery" />
-            </div>
-            <span className="text-xs font-medium text-text-muted">
-              Pulse Healthcare Systems
-            </span>
-          </div>
-          <p className="text-xs text-text-muted">
-            © 2026 · HIPAA & NABH Compliant
-          </p>
-        </div>
-      </footer>
-    </div>
-  );
+      <section className="border-y border-border"><div className="mx-auto grid max-w-6xl gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">{features.map(({ icon: Icon, title, desc, color }) => <div key={title} className="bg-background px-5 py-8 sm:px-8"><Icon className={`mb-5 size-5 ${color}`} /><h3 className="text-sm font-semibold">{title}</h3><p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">{desc}</p></div>)}</div></section>
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28"><div className="grid gap-8 border-b border-border pb-10 sm:grid-cols-3"><div><p className="metric-number text-4xl font-bold">&lt; 60s</p><p className="mt-2 text-sm text-muted-foreground">to complete a daily check-in</p></div><div><p className="metric-number text-4xl font-bold">24/7</p><p className="mt-2 text-sm text-muted-foreground">visibility between appointments</p></div><div><p className="metric-number text-4xl font-bold">1 place</p><p className="mt-2 text-sm text-muted-foreground">for the recovery record</p></div></div><p className="mt-8 text-xs text-muted-foreground">Pulse Healthcare Systems · © 2026</p></section>
+    </main>
+  </div>;
 }
