@@ -23,24 +23,23 @@
     --border: 225 18% 26%;
     --input: 225 18% 26%;
     --ring: 211 100% 62%;
-    --radius: 1rem;
+    --radius: .9rem;
     --symptom: 347 91% 65%;
-    --adherence: 190 95% 60%;
+    --adherence: 211 100% 62%;
     --improving: 145 72% 57%;
-    --activity: 347 91% 65%;
     --oxygen: 190 95% 60%;
     --stable: 218 15% 70%;
     --baseline: 218 15% 58%;
   }
   * { @apply border-border; box-sizing: border-box; }
-  html { scroll-behavior: smooth; color-scheme: dark; background: #000; }
+  html { scroll-behavior: smooth; color-scheme: dark; background: hsl(var(--background)); }
   body { @apply bg-background text-foreground font-sans; min-height: 100dvh; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
 }
 
 @layer components {
   .health-surface { @apply rounded-xl border border-border bg-card; }
   .health-surface-subtle { @apply rounded-lg border border-border/70 bg-secondary; }
-  .metric-number { font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+  .metric-number { font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
   .transition-apple { transition: all 180ms cubic-bezier(.16,1,.3,1); }
 }
 
@@ -59,24 +58,49 @@ input, select, textarea { color-scheme: dark; }
   .bg-background-secondary { background: hsl(var(--secondary)); }
   .bg-background-elevated { background: hsl(var(--card)); }
   .text-danger { color: hsl(var(--destructive)); }
+  .safe-bottom { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
 }
 .dark { color-scheme: dark; }
 
-/* Keep legacy light utility classes aligned with the dark product surface. */
+/* Legacy utility aliases remain semantic, so older routes inherit the same system. */
 [class*="bg-white"], [class*="bg-slate-50"], [class*="bg-emerald-50"], [class*="bg-green-50"] { background-color: hsl(var(--card)) !important; }
 [class*="text-slate-900"], [class*="text-slate-800"], [class*="text-zinc-900"] { color: hsl(var(--foreground)) !important; }
 [class*="text-slate-500"], [class*="text-slate-400"], [class*="text-zinc-500"] { color: hsl(var(--muted-foreground)) !important; }
 [class*="border-slate-200"], [class*="border-emerald-200"] { border-color: hsl(var(--border)) !important; }
-[class*="focus:border-emerald"], [class*="focus:ring-emerald"] { --tw-ring-color: hsl(var(--ring)); }
 [class*="bg-emerald-600"] { background-color: hsl(var(--primary)) !important; color: hsl(var(--primary-foreground)) !important; }
 [class*="text-emerald-600"], [class*="text-emerald-700"], [class*="text-emerald-800"] { color: hsl(var(--improving)) !important; }
-  [class*="bg-emerald-100"] { background-color: hsl(var(--improving) / .14) !important; }
-  [class*="bg-emerald-950"] { background-color: hsl(var(--improving) / .18) !important; }
-  [class*="bg-blue-50"] { background-color: hsl(var(--adherence) / .14) !important; }
-  [class*="bg-blue-950"] { background-color: hsl(var(--adherence) / .18) !important; }
-  [class*="bg-rose-50"], [class*="bg-red-50"] { background-color: hsl(var(--symptom) / .14) !important; }
-  [class*="bg-rose-950"], [class*="bg-red-950"] { background-color: hsl(var(--symptom) / .18) !important; }
-  [class*="text-white"], [class*="text-zinc-100"], [class*="text-zinc-200"] { color: hsl(var(--foreground)) !important; }
+[class*="bg-emerald-100"] { background-color: hsl(var(--improving) / .14) !important; }
+[class*="bg-blue-50"] { background-color: hsl(var(--adherence) / .14) !important; }
+[class*="bg-rose-50"], [class*="bg-red-50"] { background-color: hsl(var(--symptom) / .14) !important; }
+[class*="text-white"], [class*="text-zinc-100"], [class*="text-zinc-200"] { color: hsl(var(--foreground)) !important; }
 [class*="text-zinc-300"], [class*="text-zinc-400"], [class*="text-zinc-600"] { color: hsl(var(--muted-foreground)) !important; }
 [class*="bg-[#1C1C1E]"], [class*="bg-[#121214]"], [class*="bg-[#111113]"] { background-color: hsl(var(--card)) !important; }
 [class*="border-white/"] { border-color: hsl(var(--border)) !important; }
+
+@media (max-width: 1023px) { main { padding-bottom: 6rem; } }
+@media (max-width: 640px) { h1 { letter-spacing: -.045em; } }
+
+@layer base { .font-sans { font-family: var(--font-inter), Inter, ui-sans-serif, system-ui, sans-serif; } }
+
+/* Apple Health-inspired semantic accents for legacy hard-coded components. */
+.text-\[\#0A84FF\], .text-\[\#5AC8FA\] { color: hsl(var(--adherence)) !important; }
+.text-\[\#30D158\] { color: hsl(var(--improving)) !important; }
+.text-\[\#FF2D55\], .text-\[\#FF6482\], .text-\[\#FF758F\] { color: hsl(var(--symptom)) !important; }
+.bg-\[\#0A84FF\] { background-color: hsl(var(--adherence)) !important; }
+.bg-\[\#30D158\] { background-color: hsl(var(--improving)) !important; }
+.bg-\[\#FF2D55\] { background-color: hsl(var(--symptom)) !important; }
+.border-\[\#0A84FF\]\/30 { border-color: hsl(var(--adherence) / .3) !important; }
+.border-\[\#30D158\]\/30 { border-color: hsl(var(--improving) / .3) !important; }
+.border-\[\#FF9F0A\]\/30 { border-color: hsl(var(--symptom) / .3) !important; }
+.text-\[\#FF9F0A\] { color: hsl(var(--symptom)) !important; }
+.bg-\[\#FF9F0A\]\/10 { background-color: hsl(var(--symptom) / .1) !important; }
+@media (prefers-reduced-motion: reduce) { .transition-apple { transition: none; } }
+
+@supports (padding: max(0px)) { .safe-bottom { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); } }
+
+/* Keep browser-native controls consistent with the dark workspace. */
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: not-allowed; }
+
+/* Make dense tables and charts breathe on small screens. */
+.recharts-responsive-container { min-height: 220px; }
