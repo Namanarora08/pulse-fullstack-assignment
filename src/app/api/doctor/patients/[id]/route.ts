@@ -1,8 +1,12 @@
 import { NextRequest } from "next/server";
 
 import { errorResponse, successResponse } from "@/lib/api/responses";
+import {
+  calculatePatientSummary,
+  getDeterministicDemoPatients,
+  RawPatientInput
+} from "@/lib/doctor-data";
 import { prisma } from "@/lib/prisma";
-import { calculateCategoryIndex, calculateDailyScore } from "@/lib/scoring";
 
 export const dynamic = "force-dynamic";
 
@@ -10,64 +14,26 @@ type RouteProps = {
   params: Promise<{ id: string }>;
 };
 
-interface QuestionDetail {
-  id: string;
-  category: "SYMPTOM" | "ADHERENCE";
-  type: "YES_NO" | "SCALE" | "NUMERIC";
-  weight: number;
-  direction: "HIGHER_BETTER" | "HIGHER_WORSE";
-  rangeMin: number | null;
-  rangeMax: number | null;
-  hardMin: number | null;
-  hardMax: number | null;
-}
-
-interface AnswerDetail {
-  questionId: string;
-  boolValue: boolean | null;
-  scaleValue: number | null;
-  numericValue: number | null;
-  question: QuestionDetail;
-}
-
-interface DailyCheckInDetail {
-  id: string;
-  date: Date;
-  answers: AnswerDetail[];
-}
-
 export async function GET(_request: NextRequest, { params }: RouteProps) {
   try {
     const { id } = await params;
+    const normalizedId = decodeURIComponent(id).trim();
 
-    let patient = await prisma.patient.findUnique({
-      where: { id },
-      include: {
-        dailyCheckIns: {
-          take: 30,
-          orderBy: { date: "desc" },
-          include: {
-            answers: {
-              include: { question: true }
-            }
-          }
-        }
-      }
-    });
+    let rawPatient: RawPatientInput | null = null;
 
-    if (!patient) {
-      // Look by name/email keyword
-      patient = await prisma.patient.findFirst({
+    try {
+      const dbPatient = await prisma.patient.findFirst({
         where: {
           OR: [
-            { email: { contains: id } },
-            { name: { contains: id } }
+            { id: normalizedId },
+            { email: normalizedId },
+            { email: { contains: normalizedId, mode: "insensitive" } },
+            { name: { contains: normalizedId, mode: "insensitive" } }
           ]
         },
         include: {
           dailyCheckIns: {
-            take: 30,
-            orderBy: { date: "desc" },
+            orderBy: { date: "asc" },
             include: {
               answers: {
                 include: { question: true }
@@ -76,84 +42,60 @@ export async function GET(_request: NextRequest, { params }: RouteProps) {
           }
         }
       });
+
+      if (dbPatient) {
+        rawPatient = dbPatient as unknown as RawPatientInput;
+      }
+    } catch (dbErr) {
+      console.warn("Could not load patient from Prisma:", dbErr);
     }
 
-    if (!patient) {
-      const fallback = {
-        id,
-        name: id === "mira" ? "Mira Patel" : id === "jordan" ? "Jordan Lee" : "Avery Stone",
-        email: `${id}@pulsecare.dev`,
-        status: id === "mira" ? "Watch" : id === "jordan" ? "Improving" : "Stable",
-        condition: "General Monitoring",
-        checkIns: [],
-        scores: []
-      };
-      return successResponse(fallback);
+    if (!rawPatient) {
+      const demoPatients = getDeterministicDemoPatients();
+      const match = demoPatients.find((p) => {
+        const idLower = normalizedId.toLowerCase();
+        return (
+          p.id.toLowerCase() === idLower ||
+          p.id.toLowerCase().includes(idLower) ||
+          p.name.toLowerCase().includes(idLower) ||
+          p.email.toLowerCase().includes(idLower) ||
+          (idLower === "demo" && p.id === "patient-avery")
+        );
+      });
+
+      if (match) {
+        rawPatient = match;
+      }
     }
 
-    let status = "Stable";
-    let condition = "General Monitoring";
-
-    if (patient.email.includes("deteriorating") || patient.name.includes("Mira")) {
-      status = "Watch";
-      condition = "Post-op Care";
-    } else if (patient.email.includes("improving") || patient.name.includes("Jordan")) {
-      status = "Improving";
-      condition = "Recovery Protocol";
+    if (!rawPatient) {
+      return errorResponse("Patient not found", { status: 404 });
     }
 
-    const scores = patient.dailyCheckIns.map((ci: DailyCheckInDetail) => {
-      const answersWithQuestions = ci.answers.map((a: AnswerDetail) => ({
-        question: {
-          id: a.question.id,
-          category: a.question.category,
-          type: a.question.type,
-          weight: a.question.weight,
-          direction: a.question.direction,
-          rangeMin: a.question.rangeMin,
-          rangeMax: a.question.rangeMax,
-          hardMin: a.question.hardMin,
-          hardMax: a.question.hardMax
-        },
-        answer: {
-          questionId: a.question.id,
-          boolValue: a.boolValue,
-          scaleValue: a.scaleValue,
-          numericValue: a.numericValue,
-          skipped: a.boolValue === null && a.scaleValue === null && a.numericValue === null
-        }
-      }));
-
-      const symptomIndex = calculateCategoryIndex(answersWithQuestions, "SYMPTOM");
-      const adherenceIndex = calculateCategoryIndex(answersWithQuestions, "ADHERENCE");
-      const overallScore = calculateDailyScore(symptomIndex, adherenceIndex);
-
-      return {
-        date: ci.date.toISOString().split("T")[0],
-        score: overallScore,
-        symptomIndex: symptomIndex ?? undefined,
-        adherenceIndex: adherenceIndex ?? undefined
-      };
-    });
-
-    const checkIns = patient.dailyCheckIns.map((ci: DailyCheckInDetail) => ({
-      id: ci.id,
-      date: ci.date.toISOString(),
-      completed: ci.answers.length > 0
-    }));
+    const summary = calculatePatientSummary(rawPatient);
 
     return successResponse({
-      id: patient.id,
-      name: patient.name,
-      email: patient.email,
-      status,
-      condition,
-      checkIns,
-      scores
+      id: summary.id,
+      name: summary.name,
+      email: summary.email,
+      status: summary.status,
+      trend: summary.trend,
+      condition: summary.condition,
+      score: summary.currentScore,
+      symptomIndex: summary.currentSymptomIndex,
+      adherenceIndex: summary.currentAdherenceIndex,
+      symptomEMA: summary.currentSymptomEMA,
+      adherenceEMA: summary.currentAdherenceEMA,
+      delta: summary.delta,
+      completedCheckIns: summary.completedCheckIns,
+      totalCheckIns: summary.totalCheckIns,
+      lastCheckIn: summary.lastCheckIn,
+      lastCheckInFormatted: summary.lastCheckInFormatted,
+      checkIns: summary.checkIns,
+      scores: summary.scores
     });
   } catch (error) {
     console.error("Error fetching patient detail:", error);
     return errorResponse("Failed to fetch patient detail", { status: 500 });
   }
 }
-

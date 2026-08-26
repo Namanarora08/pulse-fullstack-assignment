@@ -1,6 +1,11 @@
 import { NextRequest } from "next/server";
 
 import { errorResponse, successResponse } from "@/lib/api/responses";
+import {
+  calculatePatientSummary,
+  getDeterministicDemoPatients,
+  RawPatientInput
+} from "@/lib/doctor-data";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -9,85 +14,69 @@ type RouteProps = {
   params: Promise<{ id: string }>;
 };
 
-async function resolvePatientId(idParam: string): Promise<string> {
-  const existing = await prisma.patient.findUnique({
-    where: { id: idParam },
-    select: { id: true }
-  });
-  if (existing) return existing.id;
-
-  const keywordMatch = await prisma.patient.findFirst({
-    where: {
-      OR: [
-        { email: { contains: idParam } },
-        { name: { contains: idParam } }
-      ]
-    },
-    select: { id: true }
-  });
-  if (keywordMatch) return keywordMatch.id;
-
-  const first = await prisma.patient.findFirst({ select: { id: true } });
-  return first?.id || idParam;
-}
-
-interface AnswerWithQuestion {
-  id: string;
-  scaleValue: number | null;
-  boolValue: boolean | null;
-  numericValue: number | null;
-  question: {
-    prompt: string;
-    category: string;
-    type: string;
-  };
-}
-
-interface DailyCheckInItem {
-  id: string;
-  date: Date;
-  answers: AnswerWithQuestion[];
-}
-
 export async function GET(_request: NextRequest, { params }: RouteProps) {
   try {
     const { id } = await params;
-    const patientId = await resolvePatientId(id);
+    const normalizedId = decodeURIComponent(id).trim();
 
-    const checkIns: DailyCheckInItem[] = await prisma.dailyCheckIn.findMany({
-      where: { patientId },
-      orderBy: { date: "desc" },
-      include: {
-        answers: {
-          include: {
-            question: true
+    let rawPatient: RawPatientInput | null = null;
+
+    try {
+      const dbPatient = await prisma.patient.findFirst({
+        where: {
+          OR: [
+            { id: normalizedId },
+            { email: normalizedId },
+            { email: { contains: normalizedId, mode: "insensitive" } },
+            { name: { contains: normalizedId, mode: "insensitive" } }
+          ]
+        },
+        include: {
+          dailyCheckIns: {
+            orderBy: { date: "asc" },
+            include: {
+              answers: {
+                include: { question: true }
+              }
+            }
           }
         }
+      });
+
+      if (dbPatient) {
+        rawPatient = dbPatient as unknown as RawPatientInput;
       }
-    });
+    } catch (dbErr) {
+      console.warn("Could not load patient answers from Prisma:", dbErr);
+    }
 
-    const formatted = checkIns.map((ci: DailyCheckInItem) => ({
-      id: ci.id,
-      date: ci.date.toISOString(),
-      answers: ci.answers.map((a: AnswerWithQuestion) => ({
-        id: a.id,
-        scaleValue: a.scaleValue,
-        boolValue: a.boolValue,
-        booleanValue: a.boolValue,
-        numericValue: a.numericValue,
-        skipped: a.boolValue === null && a.scaleValue === null && a.numericValue === null,
-        question: {
-          prompt: a.question.prompt,
-          category: a.question.category,
-          type: a.question.type
-        }
-      }))
-    }));
+    if (!rawPatient) {
+      const demoPatients = getDeterministicDemoPatients();
+      const match = demoPatients.find((p) => {
+        const idLower = normalizedId.toLowerCase();
+        return (
+          p.id.toLowerCase() === idLower ||
+          p.id.toLowerCase().includes(idLower) ||
+          p.name.toLowerCase().includes(idLower) ||
+          p.email.toLowerCase().includes(idLower) ||
+          (idLower === "demo" && p.id === "patient-avery")
+        );
+      });
 
-    return successResponse(formatted);
+      if (match) {
+        rawPatient = match;
+      }
+    }
+
+    if (!rawPatient) {
+      return errorResponse("Patient not found", { status: 404 });
+    }
+
+    const summary = calculatePatientSummary(rawPatient);
+
+    return successResponse(summary.answersLog);
   } catch (error) {
     console.error("Error fetching patient check-in answers:", error);
     return errorResponse("Failed to fetch patient check-in answers", { status: 500 });
   }
 }
-

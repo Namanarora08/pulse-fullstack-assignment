@@ -10,7 +10,6 @@ import {
 import {
   Check,
   X,
-  Sparkles,
   Trophy,
   Flame,
   ArrowRight,

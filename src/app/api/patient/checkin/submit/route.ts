@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 
 import { errorResponse, successResponse } from "@/lib/api/responses";
 import { prisma } from "@/lib/prisma";
-import { calculateCategoryIndex, calculateDailyScore } from "@/lib/scoring";
+import { calculateCategoryIndex, calculateDailyScore, AnswerWithQuestion } from "@/lib/scoring";
 import { checkInSubmitSchema, validateJsonBody } from "@/validators";
 
 export const dynamic = "force-dynamic";
@@ -227,14 +227,12 @@ export async function POST(request: NextRequest) {
         };
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const symptomIndex = calculateCategoryIndex(
-        answersWithQuestions as any,
+        answersWithQuestions as AnswerWithQuestion[],
         "SYMPTOM"
       );
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const adherenceIndex = calculateCategoryIndex(
-        answersWithQuestions as any,
+        answersWithQuestions as AnswerWithQuestion[],
         "ADHERENCE"
       );
       const overallScore = calculateDailyScore(symptomIndex, adherenceIndex);
@@ -290,14 +288,12 @@ export async function POST(request: NextRequest) {
         })
       );
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const symptomIndex = calculateCategoryIndex(
-        answersWithQuestions as any,
+        answersWithQuestions as AnswerWithQuestion[],
         "SYMPTOM"
       );
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const adherenceIndex = calculateCategoryIndex(
-        answersWithQuestions as any,
+        answersWithQuestions as AnswerWithQuestion[],
         "ADHERENCE"
       );
       const overallScore = calculateDailyScore(symptomIndex, adherenceIndex);
