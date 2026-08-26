@@ -194,7 +194,7 @@ export default function Home() {
               <div
                 className="rounded-3xl p-7"
                 style={{
-                  background: "#111113",
+                  background: "hsl(var(--card))",
                   border: "1px solid rgba(255,255,255,0.07)",
                   boxShadow:
                     "0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04)"
@@ -255,7 +255,7 @@ export default function Home() {
                   whileHover={{ y: -3 }}
                   className="transition-apple group rounded-2xl p-6"
                   style={{
-                    background: "#111113",
+                    background: "hsl(var(--card))",
                     border: "1px solid rgba(255,255,255,0.06)"
                   }}
                 >
